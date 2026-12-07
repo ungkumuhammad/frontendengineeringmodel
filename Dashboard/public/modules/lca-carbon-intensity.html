@@ -121,6 +121,28 @@
   .src-list { font-size: 12px; color: var(--text2); display: grid; gap: 5px; }
   .src-list li { margin-left: 18px; }
   a { color: var(--cyan-ink); }
+  /* sheets */
+  .sheets { display: flex; gap: 4px; border-bottom: 1px solid var(--border); padding: 0 20px; background: var(--bg2); }
+  .sheets button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 9px 14px; font: 700 13px var(--sans); color: var(--text2); cursor: pointer; margin-bottom: -1px; }
+  .sheets button[aria-selected="true"] { color: var(--brand-ink); border-bottom-color: var(--brand); }
+  .lr-only { display: none !important; }
+  .lr .lr-only { display: block !important; }
+  .lr .wrap { max-width: none; }
+  .wrap > * { min-width: 0; }
+  .lr .chain { display: none; }
+  .lr #nodes { display: flex; gap: 30px; overflow-x: auto; align-items: stretch; padding-bottom: 12px; scroll-snap-type: x proximity; }
+  .lr #nodes > .node { flex: 0 0 300px; position: relative; scroll-snap-align: start; display: flex; flex-direction: column; }
+  .lr #nodes > .node:not(:last-child)::after { content: "➜"; position: absolute; right: -25px; top: 14px; font-size: 18px; color: var(--brand-ink); }
+  .lr #nodes .node > .nh { flex-direction: column; align-items: flex-start; gap: 6px; min-height: 104px; }
+  .lr #nodes .node > .nh .res { margin-left: 0; font-size: 16px; }
+  .lr #nodes .node .grid { grid-template-columns: 1fr; }
+  .lr #nodes .node > .nb { align-content: start; }
+  .node.res-card { --c: var(--brand); flex: 0 0 270px !important; }
+  .res-card .big { font-size: 22px; font-weight: 900; }
+  .res-card .line { font-size: 12.5px; color: var(--text2); }
+  .res-card .val { font-size: 20px; font-weight: 800; color: var(--brand-ink); }
+  .lim-sub { font-size: 11.5px; color: var(--text2); line-height: 1.45; margin-top: 3px; }
+  .lim-sub b { color: var(--text); }
   @media print { .actions, .chain { display: none; } .panel { break-inside: avoid; } }
 </style>
 </head>
@@ -139,6 +161,11 @@
     <button class="btn" id="btnTheme">Dark</button>
   </div>
 </div>
+
+<nav class="sheets" role="tablist">
+  <button role="tab" data-sheet="detail" aria-selected="true">Sheet 1 · Detailed</button>
+  <button role="tab" data-sheet="lr" aria-selected="false">Sheet 2 · Chain, left → right</button>
+</nav>
 
 <div class="wrap">
 
@@ -194,7 +221,7 @@
   <!-- 2. Nodes -->
   <section class="panel">
     <div class="panel-h"><span class="num">2</span><span class="t">Value-chain inputs</span><span class="s">Hover a tag for its basis — <span class="tag src">SRC</span> sourced · <span class="tag usr">USER</span> your stated basis · <span class="tag calc">CALC</span> derived · <span class="tag asm">ASM</span> assumption · <span class="tag gap">GAP</span> missing data · <span class="tag ex">EX</span> example input to replace</span></div>
-    <div class="panel-b">
+    <div class="panel-b" id="nodes">
 
       <!-- Production -->
       <div class="node" style="--c:var(--n-prod)" id="node-prod">
@@ -204,7 +231,7 @@
         <div class="nb">
           <div class="grid" id="prodDirect">
             <div class="field"><label>Ammonia production CI (well-to-gate) <span class="tag ex" title="Example only. Replace with the producer's certified or modelled well-to-gate CI.">EX</span></label>
-              <div class="row"><input id="prodVal" type="number" step="any" value="0.2"/><select id="prodUnit" class="nh3unit"></select></div></div>
+              <div class="row"><input id="prodVal" type="number" step="any" value="0.2"/><select id="prodUnit" class="nh3unit"></select></div><div class="calc" id="prodValTxt"></div></div>
           </div>
           <div class="grid hidden" id="prodSplit">
             <div class="field"><label>H₂ plant CI, kg CO₂e/kg H₂ <span class="tag ex" title="Example only. Replace with the electrolyser / SMR+CCS plant CI.">EX</span></label><input id="h2CI" type="number" step="any" value="1.0"/></div>
@@ -223,7 +250,7 @@
           <span class="res" id="res-ship"></span></div>
         <div class="nb">
           <div class="grid hidden" id="shipDirect">
-            <div class="field"><label>Shipping CI (calculated elsewhere)</label><div class="row"><input id="shipVal" type="number" step="any" value="0.03"/><select id="shipUnit" class="nh3unit"></select></div></div>
+            <div class="field"><label>Shipping CI (calculated elsewhere)</label><div class="row"><input id="shipVal" type="number" step="any" value="0.03"/><select id="shipUnit" class="nh3unit"></select></div><div class="calc" id="shipValTxt"></div></div>
           </div>
           <div id="shipCalc" style="display:grid;gap:10px">
             <div class="info">Default vessel: <b>CSSC Huangpu Wenchong 45,000 m³ Type A, ammonia-fuelled (WinGD 6X52DF-A)</b>, from the yard's pocket plan (poster 2026.10). Voyage emissions are spread over the cargo delivered; the ballast leg is charged to the cargo.</div>
@@ -270,7 +297,7 @@
           <span class="res" id="res-store"></span></div>
         <div class="nb">
           <div class="grid hidden" id="storeDirect">
-            <div class="field"><label>Terminal &amp; storage CI</label><div class="row"><input id="storeVal" type="number" step="any" value="0.005"/><select id="storeUnit" class="nh3unit"></select></div></div>
+            <div class="field"><label>Terminal &amp; storage CI</label><div class="row"><input id="storeVal" type="number" step="any" value="0.005"/><select id="storeUnit" class="nh3unit"></select></div><div class="calc" id="storeValTxt"></div></div>
           </div>
           <div class="grid" id="storeCalc">
             <div class="field"><label>Refrigeration / BOG electrical load, kW <span class="tag asm" title="Midpoint of 320–480 kW electrical (≈950 kW thermal at COP 2–3) for a 60 kt tank at ≤0.1 %/day — a desk estimate in taurusgentari/projectdetails, not a vendor figure.">ASM</span></label><input id="refKw" type="number" step="any" value="400"/></div>
@@ -338,6 +365,12 @@
           </div>
           <div class="note">Combustion of H₂ releases no CO₂. Combustion emissions (e<sub>u</sub>) count under RFNBO; the other schemes stop at the production gate.</div>
         </div>
+      </div>
+
+      <!-- Result card (Sheet 2 only) -->
+      <div class="node res-card lr-only" id="node-result">
+        <div class="nh"><span class="t">⑥ Result</span><span class="res" id="lrScheme"></span></div>
+        <div class="nb" id="lrResult"></div>
       </div>
 
     </div>
@@ -615,7 +648,7 @@ const UNITS = [
   { id: "ttnh3",  lab: "t CO₂e/t NH₃",           kind: "nh3", f: 1 },
 ];
 // units allowed for upstream (per-NH3) direct inputs
-const NH3_UNITS = ["kgkgnh3", "kgtnh3", "ttnh3", "gmj", "kggj", "kgmmbtu"];
+const NH3_UNITS = ["kgkgnh3", "kgtnh3", "ttnh3", "kgkgh2", "tth2", "gmj", "kggj", "kgmmbtu"];
 
 const REGS = {
   rfnbo: { name: "EU RFNBO", scope: ["prod", "ship", "store", "crack", "use"],
@@ -666,7 +699,14 @@ function fillUnitSelect(sel, ids, def) {
 }
 fillUnitSelect($("unit"), UNITS.map((u) => u.id), "gmj");
 fillUnitSelect($("customUnit"), UNITS.map((u) => u.id), "gmj");
-document.querySelectorAll(".nh3unit").forEach((s) => fillUnitSelect(s, NH3_UNITS, "kgkgnh3"));
+document.querySelectorAll(".nh3unit").forEach((s) => {
+  fillUnitSelect(s, NH3_UNITS, "kgkgnh3"); s.dataset.prev = s.value;
+  s.addEventListener("change", () => {
+    const inp = $(s.id.replace("Unit", "Val")), v = parseFloat(inp.value);
+    if (isFinite(v)) inp.value = +fromGmj(toGmjFrom(v, s.dataset.prev), s.value).toPrecision(6);
+    s.dataset.prev = s.value; update();
+  });
+});
 (function buildGrid() {
   const byC = {};
   GRID.forEach((g, i) => { (byC[g[0]] = byC[g[0]] || []).push(`<option value="${i}">${g[1]} — ${fmt(g[3], 1)} g/kWh (${g[2]})</option>`); });
@@ -901,6 +941,11 @@ function update() {
     else { const g = GRID[+s.value]; t.textContent = `Ember ${g[2]}, life-cycle, generation-weighted.`; }
   });
 
+  ["prodVal", "shipVal", "storeVal"].forEach((id) => {
+    const uid = $(id.replace("Val", "Unit")).value, k = upToKgNh3(num(id), uid);
+    $(id + "Txt").textContent = uid === "kgkgnh3" ? "" :
+      `= ${fmt(k)} kg CO₂e/kg NH₃` + (unitOf(uid).kind === "h2" ? ` (÷ ${fmt(lhv().h2 / lhv().nh3, 3)}, LHV energy basis)` : "");
+  });
   const m = model();
   const U = $("unit").value, uLab = unitOf(U).lab;
   const conv = (kgkg, P) => fromGmj(toGmj(kgkg, P), U);
@@ -952,10 +997,17 @@ function update() {
   v.innerHTML = `<div class="big">${pass ? "MEETS" : "FAILS"}</div><div class="txt"><b>${REGS[m.reg].name}</b>: in-scope CI <b>${fmt(fromGmj(m.metricGmj, U))}</b> vs limit <b>${fmt(thrU)}</b> ${uLab} — ${fmt(pct, 1)} % of the limit; ${pass ? "headroom" : "exceeds by"} <b>${fmt(Math.abs(head))}</b> ${uLab}.${m.grade !== null ? ` Korea grade achieved: <b>${m.grade ? "Grade " + m.grade : "none (above 4.0)"}</b>.` : ""}</div>`;
   $("resSub").textContent = `Full chain delivered as ${m.P === "h2" ? "H₂" : "NH₃"}; compliance assessed on ${m.basis === "h2" ? "H₂" : "NH₃"}.`;
 
+  // limit equivalents (smaller line under the limit)
+  const basisLab = m.basis === "h2" ? "H₂" : "NH₃";
+  const eq = ["gmj", "kgkgh2", "kgkgnh3", "kgmmbtu"].filter((id) => id !== U)
+    .map((id) => `${fmt(fromGmj(m.thrGmj, id))} ${unitOf(id).lab}`).join(" · ");
+  const limSub = `<div class="lim-sub">Scheme limit: <b>${m.thrNative}</b><br>In ${uLab}: <b>${fmt(thrU)}</b> (assessed on ${basisLab})<br>= ${eq}</div>`;
+  v.innerHTML += `<div style="flex-basis:100%">${limSub}</div>`;
+
   // KPIs
   const k = [];
   k.push(["In-scope CI", fmt(fromGmj(m.metricGmj, U)), uLab]);
-  k.push(["Limit", fmt(thrU), uLab]);
+  k.push(["Limit", fmt(thrU), uLab, limSub]);
   k.push(["Full chain CI (all nodes)", fmt(conv(m.fullTotal, m.P)), `${uLab} · delivered ${m.P === "h2" ? "H₂" : "NH₃"}`]);
   k.push(["Full chain", fmt(toGmj(m.fullTotal, m.P), 2), `g CO₂e/MJ ${m.P === "h2" ? "H₂" : "NH₃"}`]);
   k.push(["Ex-storage NH₃ CI", fmt(m.upNh3 * 1000, 1), "kg CO₂e/t NH₃ (prod + ship + storage)"]);
@@ -967,7 +1019,17 @@ function update() {
     k.push(["Max ex-storage CI that passes", fmt(maxUp * 1000, 1), `kg CO₂e/t NH₃ at ratio ${fmt(m.R, 2)}`]);
   }
   if (m.gkwh !== null) k.push(["Power intensity (full chain)", fmt(m.gkwh, 1), `g CO₂e/kWh at ${fmt(num("useEff"), 1)} % LHV · SG taxonomy green < 100`]);
-  $("kpis").innerHTML = k.map(([l, v, u]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="u">${u}</div></div>`).join("");
+  $("kpis").innerHTML = k.map(([l, v, u, sub]) => `<div class="kpi"${sub ? ' style="grid-column:span 2"' : ""}><div class="l">${l}</div><div class="v">${v}</div><div class="u">${u}</div>${sub || ""}</div>`).join("");
+
+  // Sheet 2 result card
+  $("lrScheme").textContent = REGS[m.reg].name;
+  $("lrResult").innerHTML = `<div class="verdict ${pass ? "pass" : "fail"}" style="padding:10px 12px"><div class="big">${pass ? "MEETS" : "FAILS"}</div></div>
+    <div><div class="line">In-scope CI (${basisLab})</div><div class="val">${fmt(fromGmj(m.metricGmj, U))}</div><div class="line">${uLab}</div></div>
+    <div><div class="line">Limit</div><div class="val">${fmt(thrU)}</div><div class="line">${uLab}</div>${limSub}</div>
+    <div><div class="line">${pass ? "Headroom" : "Exceeds by"}</div><div class="val">${fmt(Math.abs(head))}</div><div class="line">${uLab} · ${fmt(pct, 1)} % of limit</div></div>
+    <div><div class="line">Full chain (all nodes)</div><div class="val">${fmt(conv(m.fullTotal, m.P))}</div><div class="line">${uLab} · delivered ${m.P === "h2" ? "H₂" : "NH₃"}</div></div>
+    ${m.grade !== null ? `<div class="line">Korea grade: <b>${m.grade ? "Grade " + m.grade : "none"}</b></div>` : ""}
+    <button class="btn" onclick="document.getElementById('verdict').scrollIntoView({behavior:'smooth'})">See breakdown ↓</button>`;
   $("extraFlags").innerHTML = m.warn.map((w) => `<div class="flag">${w}</div>`).join("") +
     (m.gkwh !== null && m.gkwh >= 100 ? `<div class="flag">Electricity from H₂/NH₃ at ${fmt(m.gkwh, 1)} g CO₂e/kWh is above the Singapore-Asia Taxonomy green limit of 100 g CO₂e/kWh (activity 1.11).</div>` : "");
 
@@ -1048,6 +1110,7 @@ function restore(o) {
   Object.entries(o.v || {}).forEach(([id, val]) => { const el = $(id); if (!el) return; if (el.type === "checkbox") el.checked = val; else el.value = val; });
   Object.entries(o.segs || {}).forEach(([id, v]) => $(id) && setSeg(id, v));
   if (o.scope) applyScope(o.scope);
+  document.querySelectorAll(".nh3unit").forEach((s) => (s.dataset.prev = s.value));
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(snapshot())); } catch (e) {} }
 $("btnReset").onclick = () => { restore(DEFAULTS.snap); try { localStorage.removeItem(KEY); } catch (e) {} update(); };
@@ -1059,12 +1122,21 @@ $("btnCsv").onclick = () => {
 function setTheme(t) { document.documentElement.dataset.theme = t; $("btnTheme").textContent = t === "dark" ? "Light" : "Dark"; try { localStorage.setItem(KEY + "Theme", t); } catch (e) {} }
 $("btnTheme").onclick = () => { setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"); update(); };
 
+function setSheet(sh) {
+  document.body.classList.toggle("lr", sh === "lr");
+  document.querySelectorAll(".sheets button").forEach((b) => b.setAttribute("aria-selected", b.dataset.sheet === sh ? "true" : "false"));
+  try { localStorage.setItem(KEY + "Sheet", sh); } catch (e) {}
+}
+document.querySelectorAll(".sheets button").forEach((b) => (b.onclick = () => setSheet(b.dataset.sheet)));
+
 // ---------- init ----------
 Object.entries(DEFAULT_GRID).forEach(([id, i]) => { if (i >= 0) $(id).value = String(i); });
 applyScope(REGS.rfnbo.scope);
 DEFAULTS.snap = snapshot();
 try { restore(JSON.parse(localStorage.getItem(KEY) || "null")); } catch (e) {}
 try { setTheme(localStorage.getItem(KEY + "Theme") || "light"); } catch (e) { setTheme("light"); }
+try { setSheet(localStorage.getItem(KEY + "Sheet") || "detail"); } catch (e) { setSheet("detail"); }
+document.querySelectorAll(".nh3unit").forEach((s) => (s.dataset.prev = s.value));
 update();
 </script>
 </body>
