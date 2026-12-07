@@ -71,6 +71,15 @@ export const MODULES: ModuleDefinition[] = [
     htmlPath: "/modules/nh3-storage-design.html",
     icon: "tank",
   },
+  {
+    slug: "lca-carbon-intensity",
+    title: "H₂/NH₃ Value-Chain LCA",
+    description:
+      "Life-cycle carbon intensity from production, shipping, terminal storage and cracking to end use (fuel cell, gas turbine, engine) — compliance against EU RFNBO, Japan, Korea and the Singapore-Asia Taxonomy with the limit in any unit, grid emission factors by country, per-node breakdown and CSV export.",
+    category: "Commercial Assessment",
+    htmlPath: "/modules/lca-carbon-intensity.html",
+    icon: "leaf",
+  },
 ];
 
 export function getModule(slug: string): ModuleDefinition | undefined {
