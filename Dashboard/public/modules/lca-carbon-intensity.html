@@ -121,28 +121,28 @@
   .src-list { font-size: 12px; color: var(--text2); display: grid; gap: 5px; }
   .src-list li { margin-left: 18px; }
   a { color: var(--cyan-ink); }
-  /* sheets */
-  .sheets { display: flex; gap: 4px; border-bottom: 1px solid var(--border); padding: 0 20px; background: var(--bg2); }
-  .sheets button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 9px 14px; font: 700 13px var(--sans); color: var(--text2); cursor: pointer; margin-bottom: -1px; }
-  .sheets button[aria-selected="true"] { color: var(--brand-ink); border-bottom-color: var(--brand); }
-  .lr-only { display: none !important; }
-  .lr .lr-only { display: block !important; }
-  .lr .wrap { max-width: none; }
-  .wrap > * { min-width: 0; }
-  .lr .chain { display: none; }
-  .lr #nodes { display: flex; gap: 30px; overflow-x: auto; align-items: stretch; padding-bottom: 12px; scroll-snap-type: x proximity; }
-  .lr #nodes > .node { flex: 0 0 300px; position: relative; scroll-snap-align: start; display: flex; flex-direction: column; }
-  .lr #nodes > .node:not(:last-child)::after { content: "➜"; position: absolute; right: -25px; top: 14px; font-size: 18px; color: var(--brand-ink); }
-  .lr #nodes .node > .nh { flex-direction: column; align-items: flex-start; gap: 6px; min-height: 104px; }
-  .lr #nodes .node > .nh .res { margin-left: 0; font-size: 16px; }
-  .lr #nodes .node .grid { grid-template-columns: 1fr; }
-  .lr #nodes .node > .nb { align-content: start; }
-  .node.res-card { --c: var(--brand); flex: 0 0 270px !important; }
-  .res-card .big { font-size: 22px; font-weight: 900; }
-  .res-card .line { font-size: 12.5px; color: var(--text2); }
-  .res-card .val { font-size: 20px; font-weight: 800; color: var(--brand-ink); }
   .lim-sub { font-size: 11.5px; color: var(--text2); line-height: 1.45; margin-top: 3px; }
   .lim-sub b { color: var(--text); }
+  /* collapsible cards */
+  .coll-btn { background: none; border: 1px solid var(--border-hi); border-radius: 5px; width: 24px; height: 22px; cursor: pointer; color: var(--text2); font-size: 11px; line-height: 1; flex: none; }
+  .coll-btn:hover { border-color: var(--brand); color: var(--brand-ink); }
+  .panel-h, .node > .nh { cursor: pointer; }
+  .panel.collapsed > .panel-h { border-bottom: 0; }
+  .panel.collapsed > :not(.panel-h), .node.collapsed > .nb { display: none !important; }
+  .node.collapsed > .nh { border-bottom: 0; border-radius: 0 9px 9px 0; }
+  .coll-btn span { display: inline-block; transition: transform .15s; }
+  .collapsed > .panel-h .coll-btn span, .collapsed > .nh .coll-btn span { transform: rotate(-90deg); }
+  /* blend slider */
+  .blend { background: var(--bg3); border: 1px solid var(--border); border-radius: 9px; padding: 12px 14px; display: grid; gap: 10px; }
+  .blend input[type=range] { width: 100%; accent-color: var(--brand); height: 22px; }
+  .blend .ends { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text3); }
+  .blend .out { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+  .blend .out > div { background: var(--bg2); border: 1px solid var(--border); border-radius: 7px; padding: 6px 9px; }
+  .blend .out .l { font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--text3); }
+  .blend .out .v { font-size: 17px; font-weight: 800; color: var(--brand-ink); }
+  .blend .out .u { font-size: 11px; color: var(--text3); }
+  .dt tr.sel td { background: var(--brand-bg); font-weight: 700; }
+  .dt td.ok { color: var(--success); font-weight: 700; } .dt td.bad { color: var(--danger); font-weight: 700; }
   @media print { .actions, .chain { display: none; } .panel { break-inside: avoid; } }
 </style>
 </head>
@@ -162,16 +162,11 @@
   </div>
 </div>
 
-<nav class="sheets" role="tablist">
-  <button role="tab" data-sheet="detail" aria-selected="true">Sheet 1 · Detailed</button>
-  <button role="tab" data-sheet="lr" aria-selected="false">Sheet 2 · Chain, left → right</button>
-</nav>
-
 <div class="wrap">
 
   <!-- 1. Regulation & units -->
-  <section class="panel">
-    <div class="panel-h"><span class="num">1</span><span class="t">Regulation, threshold and units</span><span class="s">Pick the scheme; the limit is converted into whichever unit you work in.</span></div>
+  <section class="panel" id="p-reg">
+    <div class="panel-h"><button class="coll-btn" aria-label="Collapse or expand" aria-expanded="true"><span>▼</span></button><span class="num">1</span><span class="t">Regulation, threshold and units</span><span class="s">Pick the scheme; the limit is converted into whichever unit you work in.</span></div>
     <div class="panel-b">
       <div class="grid">
         <div class="field"><label>Regulation / scheme</label>
@@ -219,13 +214,13 @@
   <div class="chain" id="chain"></div>
 
   <!-- 2. Nodes -->
-  <section class="panel">
-    <div class="panel-h"><span class="num">2</span><span class="t">Value-chain inputs</span><span class="s">Hover a tag for its basis — <span class="tag src">SRC</span> sourced · <span class="tag usr">USER</span> your stated basis · <span class="tag calc">CALC</span> derived · <span class="tag asm">ASM</span> assumption · <span class="tag gap">GAP</span> missing data · <span class="tag ex">EX</span> example input to replace</span></div>
+  <section class="panel" id="p-nodes">
+    <div class="panel-h"><button class="coll-btn" aria-label="Collapse or expand" aria-expanded="true"><span>▼</span></button><span class="num">2</span><span class="t">Value-chain inputs</span><span class="s">Hover a tag for its basis — <span class="tag src">SRC</span> sourced · <span class="tag usr">USER</span> your stated basis · <span class="tag calc">CALC</span> derived · <span class="tag asm">ASM</span> assumption · <span class="tag gap">GAP</span> missing data · <span class="tag ex">EX</span> example input to replace</span></div>
     <div class="panel-b" id="nodes">
 
       <!-- Production -->
       <div class="node" style="--c:var(--n-prod)" id="node-prod">
-        <div class="nh"><span class="t">① Production — hydrogen &amp; ammonia plant</span>
+        <div class="nh"><button class="coll-btn" aria-label="Collapse or expand" aria-expanded="true"><span>▼</span></button><span class="t">① Production — hydrogen &amp; ammonia plant</span>
           <div class="seg" id="prodMode"><button data-v="direct" aria-pressed="true">Direct CI</button><button data-v="split">H₂ plant + NH₃ synthesis</button></div>
           <span class="res" id="res-prod"></span></div>
         <div class="nb">
@@ -245,7 +240,7 @@
 
       <!-- Shipping -->
       <div class="node" style="--c:var(--n-ship)" id="node-ship">
-        <div class="nh"><span class="t">② Shipping — round voyage</span>
+        <div class="nh"><button class="coll-btn" aria-label="Collapse or expand" aria-expanded="true"><span>▼</span></button><span class="t">② Shipping — round voyage</span>
           <div class="seg" id="shipMode"><button data-v="calc" aria-pressed="true">Calculate</button><button data-v="direct">Direct CI</button></div>
           <span class="res" id="res-ship"></span></div>
         <div class="nb">
@@ -256,7 +251,8 @@
             <div class="info">Default vessel: <b>CSSC Huangpu Wenchong 45,000 m³ Type A, ammonia-fuelled (WinGD 6X52DF-A)</b>, from the yard's pocket plan (poster 2026.10). Voyage emissions are spread over the cargo delivered; the ballast leg is charged to the cargo.</div>
             <div class="grid">
               <div class="field"><label>Fuel mode</label>
-                <select id="fuelMode"><option value="dual">Dual fuel — NH₃ main + pilot oil</option><option value="vlsfo">Single fuel — VLSFO</option><option value="mgo">Single fuel — MGO</option></select></div>
+                <select id="fuelMode"><option value="dual">Dual fuel — NH₃ blended with diesel</option><option value="single">Single fuel — diesel only</option></select></div>
+              <div class="field"><label>Diesel type (main engine)</label><select id="dslFuel"><option value="vlsfo">VLSFO</option><option value="mgo">MGO</option></select></div>
               <div class="field"><label>Cargo delivered per voyage, t NH₃ <span class="tag calc" title="45,000 m³ (HPWS §9.2.1) × 98 % fill × 0.680 t/m³ design density = 29,988 t (Shipping Briefing Pack, slide 10).">CALC</span></label><input id="cargo" type="number" step="any" value="29988"/></div>
               <div class="field"><label>Days at sea — laden</label><input id="daysLaden" type="number" step="any" value="13.02"/><div class="calc">5,000 nm ÷ (16 kn × 24) <span class="tag asm" title="5,000 nm is the teaching distance in the Shipping Briefing Pack; the Taurus supply origin is not fixed. Use the distance helper below.">ASM</span></div></div>
               <div class="field"><label>Days at sea — ballast return</label><input id="daysBallast" type="number" step="any" value="13.02"/></div>
@@ -270,13 +266,26 @@
               </div></details>
             <div class="sub-h">Main engine at sea</div>
             <div class="grid">
-              <div class="field"><label><span id="meLabel">Main-engine NH₃ consumption, t/d</span> <span class="tag src" id="meTag" title="">SRC</span></label><input id="meRate" type="number" step="any" value="52.84"/></div>
-              <div class="field" id="fPilot"><label>Pilot fuel, t/d <span class="tag gap" title="The HPWS pocket plan does not state pilot fuel for NH₃ mode. Ask the yard / WinGD for the X-DF-A pilot quantity at 85 % CMCR.">GAP</span></label><input id="pilotRate" type="number" step="any" value="0"/></div>
-              <div class="field" id="fPilotFuel"><label>Pilot fuel type</label><select id="pilotFuel"><option value="mgo">MGO</option><option value="vlsfo">VLSFO</option></select></div>
+              <div class="field" id="fNh3Rate"><label>NH₃ consumption at 100 % NH₃, t/d <span class="tag usr" title="Your figure: 67 t/d of NH₃ in ammonia mode at sea (the HPWS poster states 52.84 t/d at 16 kn, 85 % CMCR).">USER</span></label><input id="nh3Rate" type="number" step="any" value="67"/></div>
+              <div class="field"><label>Diesel consumption at 100 % diesel, t/d <span class="tag usr" title="Your figure: 31 t/d of MGO or VLSFO at sea (the HPWS poster states 24.54 t/d fuel oil at 16 kn).">USER</span></label><input id="dslRate" type="number" step="any" value="31"/></div>
               <div class="field" id="fShipN2O"><label>N₂O from NH₃ combustion, g/kg NH₃ <span class="tag gap" title="No default N₂O factor for ammonia fuel in FuelEU Annex II. Use the engine maker's measured value (after SCR).">GAP</span></label><input id="shipN2O" type="number" step="any" value="0"/></div>
               <div class="field" id="fNh3Up"><label>Upstream CI of NH₃ fuel</label>
                 <select id="nh3FuelUp"><option value="prod">Same as production node (cargo-grade NH₃)</option><option value="custom">Custom</option></select></div>
               <div class="field hidden" id="fNh3UpVal"><label>NH₃ fuel upstream, kg CO₂e/kg NH₃</label><input id="nh3UpVal" type="number" step="any" value="0.5"/></div>
+            </div>
+            <div class="blend" id="blendBox">
+              <div class="field"><label><b style="color:var(--text)">Dual-fuel blend — NH₃ share of main-engine energy: <span id="blendPct">100</span> %</b> <span class="tag gap" title="The minimum diesel (pilot) share for the WinGD X-DF-A in ammonia mode is not in the pocket plan. The diesel share below includes pilot fuel.">GAP</span></label>
+                <input type="range" id="nh3Share" min="0" max="100" step="1" value="100"/>
+                <div class="ends"><span>0 % — all diesel</span><span>50 %</span><span>100 % — all NH₃</span></div></div>
+              <div class="out" id="blendOut"></div>
+              <svg class="chart" id="blendChart" viewBox="0 0 1000 200" role="img" aria-label="Shipping CI and fuel cost against NH₃ blend share"></svg>
+              <div class="note">At blend <i>x</i> (energy basis): NH₃ t/d = <i>x</i> × NH₃ rate at 100 %; diesel t/d = (1 − <i>x</i>) × diesel rate at 100 %. CI and cost are per round voyage, spread over the cargo delivered; berth fuel included.</div>
+            </div>
+            <div class="sub-h">Fuel prices</div>
+            <div class="grid">
+              <div class="field"><label>NH₃ fuel price, USD/t</label><input id="shipNh3Price" type="number" disabled/><div class="calc">Same as the NH₃ price in the cracking card.</div></div>
+              <div class="field"><label>VLSFO price, USD/t <span class="tag src" title="Singapore VLSFO average for December 2026 to date, $801/t (Engine, East of Suez market update, 4 Dec 2026). Market price: replace with your bunker quote.">SRC</span></label><input id="pVlsfo" type="number" step="any" value="801"/></div>
+              <div class="field"><label>MGO price, USD/t <span class="tag src" title="Ship &amp; Bunker Singapore Q4 2026 MGO indication, $1,295/t — a modelled forecast from an EIA Brent outlook, not a traded price. Replace with your bunker quote.">SRC</span></label><input id="pMgo" type="number" step="any" value="1295"/></div>
             </div>
             <div class="sub-h">At berth (gensets)</div>
             <div class="grid">
@@ -292,7 +301,7 @@
 
       <!-- Storage -->
       <div class="node" style="--c:var(--n-store)" id="node-store">
-        <div class="nh"><span class="t">③ Terminal &amp; storage — refrigerated NH₃</span>
+        <div class="nh"><button class="coll-btn" aria-label="Collapse or expand" aria-expanded="true"><span>▼</span></button><span class="t">③ Terminal &amp; storage — refrigerated NH₃</span>
           <div class="seg" id="storeMode"><button data-v="calc" aria-pressed="true">Calculate</button><button data-v="direct">Direct CI</button></div>
           <span class="res" id="res-store"></span></div>
         <div class="nb">
@@ -313,7 +322,7 @@
 
       <!-- Cracker -->
       <div class="node" style="--c:var(--n-crack)" id="node-crack">
-        <div class="nh"><span class="t">④ Ammonia cracking</span>
+        <div class="nh"><button class="coll-btn" aria-label="Collapse or expand" aria-expanded="true"><span>▼</span></button><span class="t">④ Ammonia cracking</span>
           <div class="seg" id="crackMode"><button data-v="calc" aria-pressed="true">Calculate</button><button data-v="direct">Direct CI</button></div>
           <span class="res" id="res-crack"></span></div>
         <div class="nb">
@@ -339,13 +348,23 @@
             </div>
             <div class="tbl"><table class="dt" id="massBal"></table></div>
             <div class="err hidden" id="crackErr"></div>
+            <div class="sub-h">Fuel cost — NH₃ vs natural gas by ratio</div>
+            <div class="grid">
+              <div class="field"><label>Ammonia price, USD/t NH₃ <span class="tag usr" title="Your default $700/t; editable. Also used for NH₃ ship fuel.">USER</span></label><input id="pNh3" type="number" step="any" value="700"/></div>
+              <div class="field"><label>Natural gas price, USD/MMBtu <span class="tag usr" title="Your default $13/MMBtu (LHV basis assumed); editable.">USER</span></label><input id="pNg" type="number" step="any" value="13"/></div>
+              <div class="field"><label>H₂ output (held fixed), t/y <span class="tag calc" title="595,000 t/y NH₃ (Air Liquide spec Rev 1.2 §2 maximum, Project Taurus) ÷ 6.5 kg NH₃/kg H₂ = 91,538 t/y H₂. Held fixed so that a higher ratio shows the extra NH₃ needed.">CALC</span></label><input id="h2Out" type="number" step="any" value="91538"/></div>
+              <div class="field"><label>Step for ratio comparison, kg/kg</label><input id="ratioStep" type="number" step="any" value="0.1"/></div>
+            </div>
+            <div class="kpis" id="costKpis"></div>
+            <div class="tbl"><table class="dt" id="costTable"></table></div>
+            <div class="note" id="costNote"></div>
           </div>
         </div>
       </div>
 
       <!-- End use -->
       <div class="node" style="--c:var(--n-use)" id="node-use">
-        <div class="nh"><span class="t">⑤ End use</span><span class="res" id="res-use"></span></div>
+        <div class="nh"><button class="coll-btn" aria-label="Collapse or expand" aria-expanded="true"><span>▼</span></button><span class="t">⑤ End use</span><span class="res" id="res-use"></span></div>
         <div class="nb">
           <div class="grid">
             <div class="field"><label>Technology</label>
@@ -363,22 +382,17 @@
             <div class="field" id="fUsePilot"><label>Pilot fuel share, % of fuel energy <span class="tag gap" title="OEM data needed.">GAP</span></label><input id="usePilot" type="number" step="any" value="0"/></div>
             <div class="field" id="fUseEff"><label>Electrical efficiency (LHV), % <span class="tag asm" id="effTag" title="Assumed typical value for this technology — replace with the OEM's guaranteed net efficiency.">ASM</span></label><input id="useEff" type="number" step="any" value="50"/></div>
           </div>
-          <div class="note">Combustion of H₂ releases no CO₂. Combustion emissions (e<sub>u</sub>) count under RFNBO; the other schemes stop at the production gate.</div>
+          <div class="note">Combustion of H₂ releases no CO₂. End use is outside the default compliance scope; tick <i>End use</i> in section 1 to count combustion emissions (e<sub>u</sub>), e.g. N₂O from burning NH₃.</div>
         </div>
       </div>
 
-      <!-- Result card (Sheet 2 only) -->
-      <div class="node res-card lr-only" id="node-result">
-        <div class="nh"><span class="t">⑥ Result</span><span class="res" id="lrScheme"></span></div>
-        <div class="nb" id="lrResult"></div>
-      </div>
 
     </div>
   </section>
 
   <!-- 3. Results -->
-  <section class="panel">
-    <div class="panel-h"><span class="num">3</span><span class="t">Result and breakdown</span><span class="s" id="resSub"></span></div>
+  <section class="panel" id="p-res">
+    <div class="panel-h"><button class="coll-btn" aria-label="Collapse or expand" aria-expanded="true"><span>▼</span></button><span class="num">3</span><span class="t">Result and breakdown</span><span class="s" id="resSub"></span></div>
     <div class="panel-b">
       <div class="verdict" id="verdict"></div>
       <div class="kpis" id="kpis"></div>
@@ -389,8 +403,8 @@
   </section>
 
   <!-- 4. Basis -->
-  <section class="panel">
-    <div class="panel-h"><span class="num">4</span><span class="t">Method, sources and open gaps</span></div>
+  <section class="panel" id="p-src">
+    <div class="panel-h"><button class="coll-btn" aria-label="Collapse or expand" aria-expanded="true"><span>▼</span></button><span class="num">4</span><span class="t">Method, sources and open gaps</span></div>
     <div class="panel-b">
       <ul class="src-list">
         <li><b>Method.</b> Production, shipping and storage are tracked per kg NH₃ delivered. When the cracker is used, they are multiplied by the NH₃:H₂ feed ratio and the cracker's own emissions are added per kg H₂. Energy units use the LHV of the product at the assessment point. Converting a limit between per-kg-H₂ and per-kg-NH₃ uses LHV energy equivalence (120 ÷ 18.6 = 6.45, the basis Korea uses).</li>
@@ -400,7 +414,8 @@
         <li><b>Korea</b>: four grades ≤ 0.1 / 1 / 2 / 4 kg CO₂e/kg H₂, well-to-gate, shipping emissions temporarily excluded; imported NH₃ converted at 6.45 kg NH₃/kg H₂ on LHV (120 / 18.6) — <a href="https://view.asiae.co.kr/en/article/2023121816054976016" target="_blank" rel="noopener">Asia Business Daily, 18 Dec 2023</a>; <a href="https://view.asiae.co.kr/en/article/2024031215173624239" target="_blank" rel="noopener">Asia Business Daily, 18 Mar 2024</a>. Whether cracking is in scope is not stated.</li>
         <li><b>Singapore-Asia Taxonomy</b> (MAS, Dec 2023), activity 4.4 Manufacture of hydrogen, Table 14: 3 / 1.5 / 0.6 / 0 kg CO₂e/kg H₂ for 2022 / 2030 / 2040 / 2050, cradle-to-gate. Conversion to carriers, shipping and storage are out of scope; ammonia qualifies if its H₂ feedstock meets 4.4 (Table 10). Power from H₂ or NH₃ (1.11) is green below 100 g CO₂e/kWh life-cycle.</li>
         <li><b>Marine fuels</b> (FuelEU Maritime, Reg. (EU) 2023/1805 Annex II, read from <a href="https://help.veson.com/imos/imos-fueleu-maritime-calculator" target="_blank" rel="noopener">Veson IMOS FuelEU table</a>): VLSFO (LFO) LCV 0.041 MJ/g, WtT 13.2 g/MJ, C<sub>f</sub> CO₂ 3.151, CH₄ 0.00005, N₂O 0.00018 g/g; MGO 0.0427, 14.4, 3.206, 0.00005, 0.00018. Confirm against the Official Journal text.</li>
-        <li><b>Vessel</b>: HPWS 45,000 m³ LPG carrier (Type A, ammonia-fuelled) poster, CSSC Huangpu Wenchong, 2026.10 — ME fuel at 16 kn: NH₃ 52.84 t/d or fuel oil 24.54 t/d; gensets 3 × 950 kWe. MGO rate = 24.54 × 0.041 ÷ 0.0427 = 23.56 t/d (equal energy, CALC).</li>
+        <li><b>Vessel</b>: HPWS 45,000 m³ LPG carrier (Type A, ammonia-fuelled) poster, CSSC Huangpu Wenchong, 2026.10 — cargo 29,988 t per voyage, gensets 3 × 950 kWe, 16 kn. Main-engine consumption at sea uses <b>your</b> figures: 67 t/d NH₃ in ammonia mode and 31 t/d diesel (MGO or VLSFO); the poster quotes 52.84 t/d NH₃ and 24.54 t/d fuel oil. The dual-fuel blend is set by energy share, so NH₃ t/d = share × 67 and diesel t/d = (1 − share) × 31.</li>
+        <li><b>Fuel prices</b>: NH₃ $700/t and natural gas $13/MMBtu (your defaults). VLSFO $801/t, Singapore December 2026 average to date (<a href="https://engine.online/news/east-of-suez-market-update-4-dec-850b" target="_blank" rel="noopener">Engine, 4 Dec 2026</a>); MGO $1,295/t, Singapore Q4 2026 indication (<a href="https://shipandbunker.com/prices/apac/sea/sg-sin-singapore" target="_blank" rel="noopener">Ship &amp; Bunker</a>, modelled from an EIA Brent forecast, not a traded price). Cracker cost holds H₂ output fixed and prices all NH₃ fed plus natural gas at (full − ratio) × 18.6 MJ/kg H₂.</li>
         <li><b>Grid factors</b>: <a href="https://ember-energy.org/data/yearly-electricity-data/" target="_blank" rel="noopener">Ember yearly electricity data</a> (downloaded 7 Dec 2026), latest year per country, life-cycle g CO₂e/kWh of generation. These are generation averages, not the residual-mix or national-inventory factors a certifier may require — use <i>Custom</i> for an official factor or a PPA.</li>
         <li><b>Open gaps</b>: pilot fuel and N₂O for NH₃ engines and cracker furnace; NH₃ synthesis power; berth consumption; terminal losses; real voyage distance. Each is flagged <span class="tag gap">GAP</span> and defaults to 0 or a tagged assumption.</li>
       </ul>
@@ -628,38 +643,28 @@ const FUEL = {
   vlsfo: { name: "VLSFO", lcv: 41.0, wtt: 13.2, cf: 3.151, ch4: 0.00005, n2o: 0.00018 },
   mgo:   { name: "MGO",   lcv: 42.7, wtt: 14.4, cf: 3.206, ch4: 0.00005, n2o: 0.00018 },
 };
-const ME_DEFAULT = {
-  dual:  { v: 52.84, lab: "Main-engine NH₃ consumption, t/d", tag: "SRC", tip: "HPWS poster: ME fuel gas (NH₃) 52.84 t/d at 16 kn, design draught, 85 % CMCR, 15 % sea margin." },
-  vlsfo: { v: 24.54, lab: "Main-engine VLSFO consumption, t/d", tag: "SRC", tip: "HPWS poster: ME fuel oil 24.54 t/d at 16 kn (grade not stated; taken as VLSFO)." },
-  mgo:   { v: 23.56, lab: "Main-engine MGO consumption, t/d", tag: "CALC", tip: "24.54 t/d fuel oil × 0.041 ÷ 0.0427 MJ/g (FuelEU LCVs) = 23.56 t/d MGO at equal energy." },
-};
 const EFF = { h2fc: 50, h2gt: 55, h2eng: 45, nh3gt: 55, nh3eng: 45, gate: 50, nh3gate: 50 };
 const MJ_PER_MMBTU = 1055.05585262;
 
 // Units: k = factor to convert from g/MJ of reference product; prod = product whose LHV applies
 const UNITS = [
-  { id: "gmj",    lab: "g CO₂e/MJ (LHV)",        kind: "energy", f: 1 },
-  { id: "kggj",   lab: "kg CO₂e/GJ (LHV)",       kind: "energy", f: 1 },
-  { id: "kgmmbtu",lab: "kg CO₂e/MMBtu (LHV)",    kind: "energy", f: MJ_PER_MMBTU / 1000 },
-  { id: "kgkgh2", lab: "kg CO₂e/kg H₂",          kind: "h2",  f: 1 },
-  { id: "tth2",   lab: "t CO₂e/t H₂",            kind: "h2",  f: 1 },
-  { id: "kgkgnh3",lab: "kg CO₂e/kg NH₃",         kind: "nh3", f: 1 },
-  { id: "kgtnh3", lab: "kg CO₂e/t NH₃",          kind: "nh3", f: 1000 },
-  { id: "ttnh3",  lab: "t CO₂e/t NH₃",           kind: "nh3", f: 1 },
+  { id: "gmj",    lab: "g CO₂e/MJ (LHV)", kind: "energy", f: 1 },
+  { id: "kgkgh2", lab: "kg CO₂e/kg H₂",   kind: "h2",  f: 1 },
+  { id: "kgkgnh3",lab: "kg CO₂e/kg NH₃",  kind: "nh3", f: 1 },
 ];
 // units allowed for upstream (per-NH3) direct inputs
-const NH3_UNITS = ["kgkgnh3", "kgtnh3", "ttnh3", "kgkgh2", "tth2", "gmj", "kggj", "kgmmbtu"];
+const NH3_UNITS = ["kgkgnh3", "kgkgh2", "gmj"];
 
 const REGS = {
-  rfnbo: { name: "EU RFNBO", scope: ["prod", "ship", "store", "crack", "use"],
-    note: "Full life cycle: inputs, processing, transport &amp; distribution, and combustion of the fuel in use (e<sub>u</sub>), against 94 g CO₂e/MJ × (1 − 70 %). Tested on the fuel delivered: H₂ after cracking, or NH₃ if it is used directly." },
+  rfnbo: { name: "EU RFNBO", scope: ["prod", "ship", "store", "crack"],
+    note: "Life cycle to the delivered fuel against 94 g CO₂e/MJ × (1 − 70 %): production, transport &amp; distribution and cracking. End use is left out by default (H₂ combustion adds no CO₂); tick it to count combustion emissions (e<sub>u</sub>), e.g. N₂O from burning NH₃. Tested on H₂ after cracking, or on NH₃ if it is used directly." },
   japan: { name: "Japan low-carbon", scope: ["prod"],
     note: "Well-to-gate: production only. H₂ 3.4 kg CO₂e/kg H₂; NH₃ 0.87 kg CO₂e/kg NH₃ (moved from 0.84 gate-to-gate in 2024). With production-only scope the test runs on NH₃. Ticking cracking or end use moves the test to H₂ at 3.4." },
   korea: { name: "Korea clean H₂", scope: ["prod"],
     note: "Well-to-gate on a per-kg-H₂ basis; shipping emissions are temporarily excluded. Imported NH₃ is converted at 6.45 kg NH₃/kg H₂ (LHV). Treatment of cracking is not stated, so it is left out by default." },
   sg:    { name: "Singapore-Asia Taxonomy", scope: ["prod"],
     note: "Activity 4.4: cradle-to-gate CI of the <b>hydrogen</b>. Conversion to NH₃, shipping and storage are out of scope, and ammonia is green if its H₂ feedstock meets 4.4. Use <i>H₂ plant + NH₃ synthesis</i> to test the H₂ plant on its own; in <i>Direct CI</i> mode the whole NH₃ CI is charged to its H₂ content (conservative)." },
-  custom:{ name: "Custom", scope: ["prod", "ship", "store", "crack", "use"],
+  custom:{ name: "Custom", scope: ["prod", "ship", "store", "crack"],
     note: "Your own limit. Energy-unit limits apply to the product at the assessment point; mass limits are converted on LHV where needed." },
 };
 
@@ -742,7 +747,6 @@ $("btnScope").onclick = () => { applyScope(REGS[$("reg").value].scope); update()
 $("reg").addEventListener("change", () => { applyScope(REGS[$("reg").value].scope); update(); });
 
 // ---------- events ----------
-$("fuelMode").addEventListener("change", () => { const d = ME_DEFAULT[$("fuelMode").value]; $("meRate").value = d.v; update(); });
 $("btnDays").onclick = () => { const d = num("nm") / (num("kn") * 24); $("daysLaden").value = d.toFixed(2); $("daysBallast").value = d.toFixed(2); update(); };
 $("useTech").addEventListener("change", () => { $("useEff").value = EFF[$("useTech").value]; update(); });
 document.querySelectorAll("input, select").forEach((el) => { if (!el.dataset.scope && el.id !== "reg") el.addEventListener("input", update); });
@@ -750,7 +754,8 @@ document.querySelectorAll(".gridsel").forEach((s) => s.addEventListener("change"
 $("nh3FuelUp").addEventListener("change", update);
 
 // ---------- core model ----------
-function model() {
+function model(opt = {}) {
+  const live = !opt.sweep;
   const G = GWP[$("gwp").value], L = lhv();
   const tech = $("useTech").value;
   const nh3End = tech.startsWith("nh3");
@@ -775,39 +780,46 @@ function model() {
   }
 
   // 2 shipping
-  let ship = { total: 0 };
+  let shipCost = null;
   if (segs.shipMode === "direct") {
     const v = upToKgNh3(num("shipVal"), $("shipUnit").value);
     items.push({ node: "ship", label: "Shipping (direct)", nh3: v });
   } else {
-    const mode = $("fuelMode").value, cargoKg = num("cargo") * 1000;
+    const dual = $("fuelMode").value === "dual", cargoT = num("cargo"), cargoKg = cargoT * 1000;
+    const x = dual ? (opt.share !== undefined ? opt.share : num("nh3Share")) / 100 : 0;
     const seaD = num("daysLaden") + num("daysBallast"), berthD = num("daysBerth");
     const incW = $("incWtT").checked;
     const ttwPerT = (f) => 1000 * (f.cf + f.ch4 * G.ch4 + f.n2o * G.n2o);   // kg CO2e / t fuel
     const wttPerT = (f) => (incW ? f.lcv * f.wtt : 0);                       // kg CO2e / t fuel
+    const price = { vlsfo: num("pVlsfo"), mgo: num("pMgo") };
     const berthRate = num("berthKw") * 24 * num("sfoc") / 1e6;
-    $("berthRate").value = berthRate.toFixed(2);
+    if (live) $("berthRate").value = berthRate.toFixed(2);
     const add = (label, kg) => { if (cargoKg > 0) items.push({ node: "ship", label, nh3: kg / cargoKg }); };
-    if (mode === "dual") {
-      const nh3t = num("meRate") * seaD;
+    const df = FUEL[$("dslFuel").value];
+    const nh3d = x * num("nh3Rate"), dsld = (1 - x) * num("dslRate");
+    const nh3t = nh3d * seaD, dslt = dsld * seaD;
+    if (nh3t > 0) {
       const up = $("nh3FuelUp").value === "prod" ? prodNh3 : num("nh3UpVal");
       add(`Main engine NH₃ — upstream (${fmt(nh3t, 0)} t × ${fmt(up, 3)} kg/kg)`, nh3t * 1000 * up);
       add(`Main engine NH₃ — N₂O (${fmt(num("shipN2O"), 2)} g/kg)`, nh3t * num("shipN2O") * G.n2o);
-      const pf = FUEL[$("pilotFuel").value], pt = num("pilotRate") * seaD;
-      if (pt > 0) { add(`Pilot ${pf.name} — tank-to-wake (${fmt(pt, 1)} t)`, pt * ttwPerT(pf)); add(`Pilot ${pf.name} — well-to-tank`, pt * wttPerT(pf)); }
-    } else {
-      const f = FUEL[mode], t = num("meRate") * seaD;
-      add(`Main engine ${f.name} — tank-to-wake (${fmt(t, 0)} t)`, t * ttwPerT(f));
-      add(`Main engine ${f.name} — well-to-tank`, t * wttPerT(f));
+    }
+    if (dslt > 0) {
+      add(`Main engine ${df.name} — tank-to-wake (${fmt(dslt, 0)} t)`, dslt * ttwPerT(df));
+      add(`Main engine ${df.name} — well-to-tank`, dslt * wttPerT(df));
     }
     const bf = FUEL[$("berthFuel").value], bt = berthRate * berthD;
     add(`Berth gensets ${bf.name} — tank-to-wake (${fmt(bt, 1)} t)`, bt * ttwPerT(bf));
     add(`Berth gensets ${bf.name} — well-to-tank`, bt * wttPerT(bf));
+    const usd = nh3t * num("pNh3") + dslt * price[$("dslFuel").value] + bt * price[$("berthFuel").value];
+    shipCost = { x, nh3d, dsld, nh3t, dslt, bt, usd, perT: cargoT > 0 ? usd / cargoT : 0,
+      massShare: nh3d + dsld > 0 ? nh3d / (nh3d + dsld) : 0, dslName: df.name };
+    shipCost.annual = shipCost.perT * num("thru");
     if (cargoKg <= 0) warn.push("Cargo per voyage must be above zero.");
-    if (mode === "dual" && num("pilotRate") === 0) warn.push("Shipping: pilot fuel is 0 (GAP) — the dual-fuel result is understated until the pilot quantity is entered.");
-    if (mode === "dual" && num("shipN2O") === 0) warn.push("Shipping: N₂O from ammonia combustion is 0 (GAP) — no FuelEU default exists; use the engine maker's figure.");
+    if (dual && x >= 1) warn.push("Shipping: 100 % NH₃ leaves no diesel for pilot fuel (GAP) — set the blend to the engine maker's minimum pilot share.");
+    if (nh3t > 0 && num("shipN2O") === 0) warn.push("Shipping: N₂O from ammonia combustion is 0 (GAP) — no FuelEU default exists; use the engine maker's figure.");
   }
   const shipNh3 = items.filter((i) => i.node === "ship").reduce((s, i) => s + i.nh3, 0);
+  const shipOnly = shipNh3;
 
   // 3 storage
   if (segs.storeMode === "direct") {
@@ -823,23 +835,25 @@ function model() {
   const upNh3 = items.reduce((s, i) => s + (i.nh3 || 0), 0);
 
   // 4 cracker
-  let R = 0, mb = null;
+  let R = 0, mb = null, cost = null;
   if (cracker) {
     if (segs.crackMode === "direct") {
       R = num("ratioD");
       items.push({ node: "crack", label: "Cracker own emissions (direct)", h2: num("crackVal") });
     } else {
-      R = num("ratio"); const S = num("stoich"), F = num("ratioFull");
+      R = opt.R !== undefined ? opt.R : num("ratio"); const S = num("stoich"), F = num("ratioFull");
       const fuelNh3 = Math.max(R - S, 0), ngEqNh3 = Math.max(F - R, 0), ngMJ = ngEqNh3 * L.nh3;
       mb = { R, S, F, fuelNh3, ngEqNh3, ngMJ };
       const err = [];
       if (R < S) err.push(`Ratio ${R} is below stoichiometry ${S}: not physical.`);
       if (R > F) err.push(`Ratio ${R} is above the full-NH₃-firing ratio ${F}: natural gas is set to zero and the surplus NH₃ is counted as fuel.`);
-      $("crackErr").textContent = err.join(" "); $("crackErr").classList.toggle("hidden", !err.length);
+      if (live) { $("crackErr").textContent = err.join(" "); $("crackErr").classList.toggle("hidden", !err.length); }
       items.push({ node: "crack", label: `Natural gas combustion (${fmt(ngMJ, 2)} MJ/kg H₂ × ${fmt(num("ngComb"), 1)} g/MJ)`, h2: ngMJ * num("ngComb") / 1000 });
       items.push({ node: "crack", label: `Natural gas upstream (× ${fmt(num("ngUp"), 1)} g/MJ)`, h2: ngMJ * num("ngUp") / 1000 });
       items.push({ node: "crack", label: `Electricity (${fmt(num("crackKwh"), 3)} kWh/kg H₂ × ${fmt(gridVal("gridCrack"), 1)} g/kWh)`, h2: num("crackKwh") * gridVal("gridCrack") / 1000 });
       items.push({ node: "crack", label: `N₂O from NH₃ fuel (${fmt(fuelNh3, 3)} kg NH₃/kg H₂ × ${fmt(num("crackN2O"), 2)} g/kg)`, h2: fuelNh3 * num("crackN2O") * G.n2o / 1000 });
+      cost = { nh3t: R * num("h2Out"), mmbtu: ngMJ * num("h2Out") * 1000 / MJ_PER_MMBTU };
+      cost.nh3usd = cost.nh3t * num("pNh3"); cost.ngusd = cost.mmbtu * num("pNg"); cost.total = cost.nh3usd + cost.ngusd;
       if (fuelNh3 > 0 && num("crackN2O") === 0) warn.push("Cracker: N₂O from ammonia firing is 0 (GAP) — vendor data needed.");
     }
   }
@@ -898,7 +912,7 @@ function model() {
   const powerTech = ["h2fc", "h2gt", "h2eng", "nh3gt", "nh3eng"].includes(tech);
   const gkwh = powerTech && num("useEff") > 0 ? toGmj(fullTotal, P) * 3.6 / (num("useEff") / 100) : null;
 
-  return { items, P, R, cracker, mb, fullTotal, basis, metric, metricGmj, thrGmj, thrNative, inScope, warn, grade, gkwh, upNh3, reg, tech };
+  return { items, P, R, cracker, mb, cost, shipCost, shipNh3: shipOnly, fullTotal, basis, metric, metricGmj, thrGmj, thrNative, inScope, warn, grade, gkwh, upNh3, reg, tech };
 }
 
 // ---------- render ----------
@@ -926,10 +940,10 @@ function update() {
   $("crackDirect").classList.toggle("hidden", nh3End || segs.crackMode !== "direct");
   $("crackCalc").classList.toggle("hidden", nh3End || segs.crackMode !== "calc");
   const dual = $("fuelMode").value === "dual";
-  ["fPilot", "fPilotFuel", "fShipN2O", "fNh3Up"].forEach((id) => $(id).classList.toggle("hidden", !dual));
+  ["fNh3Rate", "fShipN2O", "fNh3Up", "blendBox"].forEach((id) => $(id).classList.toggle("hidden", !dual));
   $("fNh3UpVal").classList.toggle("hidden", !dual || $("nh3FuelUp").value !== "custom");
-  const me = ME_DEFAULT[$("fuelMode").value];
-  $("meLabel").textContent = me.lab; $("meTag").textContent = me.tag; $("meTag").className = "tag " + me.tag.toLowerCase(); $("meTag").title = me.tip;
+  $("blendPct").textContent = num("nh3Share");
+  $("shipNh3Price").value = num("pNh3");
   $("fUseN2O").classList.toggle("hidden", !(tech === "nh3gt" || tech === "nh3eng"));
   $("fUsePilot").classList.toggle("hidden", tech !== "nh3eng");
   $("fUseEff").classList.toggle("hidden", tech === "gate" || tech === "nh3gate");
@@ -999,7 +1013,7 @@ function update() {
 
   // limit equivalents (smaller line under the limit)
   const basisLab = m.basis === "h2" ? "H₂" : "NH₃";
-  const eq = ["gmj", "kgkgh2", "kgkgnh3", "kgmmbtu"].filter((id) => id !== U)
+  const eq = ["gmj", "kgkgh2", "kgkgnh3"].filter((id) => id !== U)
     .map((id) => `${fmt(fromGmj(m.thrGmj, id))} ${unitOf(id).lab}`).join(" · ");
   const limSub = `<div class="lim-sub">Scheme limit: <b>${m.thrNative}</b><br>In ${uLab}: <b>${fmt(thrU)}</b> (assessed on ${basisLab})<br>= ${eq}</div>`;
   v.innerHTML += `<div style="flex-basis:100%">${limSub}</div>`;
@@ -1021,20 +1035,13 @@ function update() {
   if (m.gkwh !== null) k.push(["Power intensity (full chain)", fmt(m.gkwh, 1), `g CO₂e/kWh at ${fmt(num("useEff"), 1)} % LHV · SG taxonomy green < 100`]);
   $("kpis").innerHTML = k.map(([l, v, u, sub]) => `<div class="kpi"${sub ? ' style="grid-column:span 2"' : ""}><div class="l">${l}</div><div class="v">${v}</div><div class="u">${u}</div>${sub || ""}</div>`).join("");
 
-  // Sheet 2 result card
-  $("lrScheme").textContent = REGS[m.reg].name;
-  $("lrResult").innerHTML = `<div class="verdict ${pass ? "pass" : "fail"}" style="padding:10px 12px"><div class="big">${pass ? "MEETS" : "FAILS"}</div></div>
-    <div><div class="line">In-scope CI (${basisLab})</div><div class="val">${fmt(fromGmj(m.metricGmj, U))}</div><div class="line">${uLab}</div></div>
-    <div><div class="line">Limit</div><div class="val">${fmt(thrU)}</div><div class="line">${uLab}</div>${limSub}</div>
-    <div><div class="line">${pass ? "Headroom" : "Exceeds by"}</div><div class="val">${fmt(Math.abs(head))}</div><div class="line">${uLab} · ${fmt(pct, 1)} % of limit</div></div>
-    <div><div class="line">Full chain (all nodes)</div><div class="val">${fmt(conv(m.fullTotal, m.P))}</div><div class="line">${uLab} · delivered ${m.P === "h2" ? "H₂" : "NH₃"}</div></div>
-    ${m.grade !== null ? `<div class="line">Korea grade: <b>${m.grade ? "Grade " + m.grade : "none"}</b></div>` : ""}
-    <button class="btn" onclick="document.getElementById('verdict').scrollIntoView({behavior:'smooth'})">See breakdown ↓</button>`;
   $("extraFlags").innerHTML = m.warn.map((w) => `<div class="flag">${w}</div>`).join("") +
     (m.gkwh !== null && m.gkwh >= 100 ? `<div class="flag">Electricity from H₂/NH₃ at ${fmt(m.gkwh, 1)} g CO₂e/kWh is above the Singapore-Asia Taxonomy green limit of 100 g CO₂e/kWh (activity 1.11).</div>` : "");
 
   drawChart(m, U, uLab, conv, thrU);
   drawTable(m, U, uLab, conv);
+  drawBlend(m, U, uLab, conv);
+  drawCost(m, U, uLab);
   save();
 }
 
@@ -1072,6 +1079,70 @@ function drawChart(m, U, uLab, conv, thrU) {
   svg.innerHTML = s;
 }
 
+function drawBlend(m, U, uLab, conv) {
+  const c = m.shipCost;
+  if (!c || $("fuelMode").value !== "dual") return;
+  const shipU = conv(m.shipNh3 * (m.cracker ? m.R : 1), m.P);
+  $("blendOut").innerHTML = [
+    ["NH₃ / diesel by energy", `${fmt(c.x * 100, 0)} / ${fmt(100 - c.x * 100, 0)} %`, `by mass ${fmt(c.massShare * 100, 1)} % NH₃`],
+    ["Fuel at sea", `${fmt(c.nh3d, 1)} + ${fmt(c.dsld, 1)}`, `t/d NH₃ + t/d ${c.dslName}`],
+    ["Shipping CI", fmt(shipU), `${uLab} · delivered ${m.P === "h2" ? "H₂" : "NH₃"}`],
+    ["Shipping CI", fmt(m.shipNh3 * 1000, 2), "kg CO₂e/t NH₃ cargo"],
+    ["Fuel cost per voyage", `$${fmt(c.usd / 1e6, 3)} M`, `incl. berth · ${fmt(c.nh3t, 0)} t NH₃ + ${fmt(c.dslt, 0)} t ${c.dslName}`],
+    ["Fuel cost per t cargo", `$${fmt(c.perT, 2)}`, `USD/t NH₃ · $${fmt(c.annual / 1e6, 2)} M/y at ${fmt(num("thru"), 0)} t/y`],
+  ].map(([l, v, u]) => `<div><div class="l">${l}</div><div class="v">${v}</div><div class="u">${u}</div></div>`).join("");
+  // sweep 0..100 %
+  const pts = [];
+  for (let x = 0; x <= 100; x += 5) { const mm = model({ sweep: true, share: x }); pts.push([x, mm.shipNh3 * 1000, mm.shipCost.perT]); }
+  const W = 1000, H = 200, ml = 60, mr = 60, mt = 14, mb = 30;
+  const ciMax = Math.max(...pts.map((p) => p[1])) * 1.1 || 1, ciMin = Math.min(0, ...pts.map((p) => p[1]));
+  const cMax = Math.max(...pts.map((p) => p[2])) * 1.1 || 1;
+  const X = (x) => ml + (W - ml - mr) * x / 100, Yc = (v) => mt + (H - mt - mb) * (1 - (v - ciMin) / (ciMax - ciMin)), Yk = (v) => mt + (H - mt - mb) * (1 - v / cMax);
+  const ink3 = cssv("--text3"), grid = cssv("--grid"), cCI = cssv("--n-ship"), cK = cssv("--n-crack");
+  let g = "";
+  for (let t = 0; t <= 4; t++) { const y = mt + (H - mt - mb) * t / 4; g += `<line x1="${ml}" x2="${W - mr}" y1="${y}" y2="${y}" stroke="${grid}"/>`;
+    g += `<text x="${ml - 6}" y="${y + 4}" text-anchor="end" font-size="11" fill="${cCI}">${fmt(ciMax - (ciMax - ciMin) * t / 4, 1)}</text><text x="${W - mr + 6}" y="${y + 4}" font-size="11" fill="${cK}">$${fmt(cMax * (1 - t / 4), 1)}</text>`; }
+  [0, 25, 50, 75, 100].forEach((x) => (g += `<text x="${X(x)}" y="${H - 10}" text-anchor="middle" font-size="11" fill="${ink3}">${x} % NH₃</text>`));
+  g += `<polyline fill="none" stroke="${cCI}" stroke-width="2.5" points="${pts.map((p) => `${X(p[0])},${Yc(p[1])}`).join(" ")}"/>`;
+  g += `<polyline fill="none" stroke="${cK}" stroke-width="2.5" stroke-dasharray="6 4" points="${pts.map((p) => `${X(p[0])},${Yk(p[2])}`).join(" ")}"/>`;
+  const xs = c.x * 100;
+  g += `<line x1="${X(xs)}" x2="${X(xs)}" y1="${mt}" y2="${H - mb}" stroke="${cssv("--brand")}" stroke-width="1.5"/><circle cx="${X(xs)}" cy="${Yc(m.shipNh3 * 1000)}" r="5" fill="${cCI}"/><circle cx="${X(xs)}" cy="${Yk(c.perT)}" r="5" fill="${cK}"/>`;
+  g += `<text x="${ml}" y="${mt - 3}" font-size="11" fill="${cCI}">— CI, kg CO₂e/t NH₃</text><text x="${W - mr}" y="${mt - 3}" text-anchor="end" font-size="11" fill="${cK}">- - fuel cost, USD/t NH₃</text>`;
+  $("blendChart").innerHTML = g;
+}
+
+function drawCost(m, U, uLab) {
+  const show = m.cracker && segs.crackMode === "calc" && m.cost;
+  ["costKpis", "costTable", "costNote"].forEach((id) => $(id).classList.toggle("hidden", !show));
+  if (!show) return;
+  const c = m.cost, h2 = num("h2Out"), M = (v) => fmt(v / 1e6, 2);
+  $("costKpis").innerHTML = [
+    ["NH₃ cost", `$${M(c.nh3usd)} M/y`, `${fmt(c.nh3t, 0)} t/y × $${fmt(num("pNh3"), 0)}/t`],
+    ["Natural gas cost", `$${M(c.ngusd)} M/y`, `${fmt(c.mmbtu, 0)} MMBtu/y × $${fmt(num("pNg"), 2)}`],
+    ["Total feed + fuel", `$${M(c.total)} M/y`, `$${fmt(h2 > 0 ? c.total / h2 / 1000 : 0, 3)}/kg H₂ at ${fmt(h2, 0)} t/y H₂`],
+  ].map(([l, v, u]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="u">${u}</div></div>`).join("");
+  const S = num("stoich"), F = num("ratioFull"), step = Math.max(num("ratioStep"), 0.01);
+  const rs = new Set(); for (let r = Math.ceil(S * 10) / 10; r <= F + 1e-9; r += step) rs.add(+r.toFixed(4));
+  rs.add(+F.toFixed(4)); rs.add(+m.R.toFixed(4));
+  const rows = [...rs].filter((r) => r >= S - 1e-9).sort((a, b) => a - b);
+  const base = c.total;
+  let h = `<tr><th class="n">NH₃:H₂ ratio</th><th class="n">NH₃ as fuel<br>kg/kg H₂</th><th class="n">Natural gas<br>MJ/kg H₂</th><th class="n">Cracker CI<br>${uLab}</th><th class="n">In-scope CI<br>${uLab}</th><th>${REGS[m.reg].name}</th><th class="n">NH₃<br>kt/y</th><th class="n">Natural gas<br>k MMBtu/y</th><th class="n">NH₃ cost<br>$M/y</th><th class="n">NG cost<br>$M/y</th><th class="n">Total<br>$M/y</th><th class="n">Δ vs chosen<br>$M/y</th></tr>`;
+  const csv = [["Ratio", "NH3 fuel kg/kgH2", "NG MJ/kgH2", `Cracker CI ${uLab}`, `In-scope CI ${uLab}`, "Pass", "NH3 t/y", "NG MMBtu/y", "NH3 USD/y", "NG USD/y", "Total USD/y"]];
+  rows.forEach((r) => {
+    const mm = model({ sweep: true, R: r }), cc = mm.cost;
+    const crack = mm.items.filter((i) => i.node === "crack").reduce((s, i) => s + i.full, 0);
+    const pass = mm.metricGmj <= mm.thrGmj + 1e-12;
+    const sel = Math.abs(r - m.R) < 1e-6;
+    h += `<tr class="${sel ? "sel" : ""}"><td class="n">${fmt(r, 2)}${sel ? " ◀" : ""}</td><td class="n">${fmt(mm.mb.fuelNh3, 3)}</td><td class="n">${fmt(mm.mb.ngMJ, 2)}</td><td class="n">${fmt(fromGmj(toGmj(crack, "h2"), U))}</td><td class="n">${fmt(fromGmj(mm.metricGmj, U))}</td><td class="${pass ? "ok" : "bad"}">${pass ? "meets" : "fails"}</td><td class="n">${fmt(cc.nh3t / 1000, 1)}</td><td class="n">${fmt(cc.mmbtu / 1000, 1)}</td><td class="n">${M(cc.nh3usd)}</td><td class="n">${M(cc.ngusd)}</td><td class="n"><b>${M(cc.total)}</b></td><td class="n">${sel ? "—" : (cc.total >= base ? "+" : "") + M(cc.total - base)}</td></tr>`;
+    csv.push([r, mm.mb.fuelNh3, mm.mb.ngMJ, fromGmj(toGmj(crack, "h2"), U), fromGmj(mm.metricGmj, U), pass ? "yes" : "no", cc.nh3t, cc.mmbtu, cc.nh3usd, cc.ngusd, cc.total]);
+  });
+  $("costTable").innerHTML = h;
+  costRows = csv;
+  const L = lhv(), nh3GJ = num("pNh3") / L.nh3, ngGJ = num("pNg") / MJ_PER_MMBTU * 1000;
+  $("costNote").innerHTML = `H₂ output is held at ${fmt(h2, 0)} t/y. A higher ratio burns more NH₃ and less natural gas: the cracker CI falls, but NH₃ costs <b>$${fmt(nh3GJ, 2)}/GJ</b> against <b>$${fmt(ngGJ, 2)}/GJ</b> for natural gas, so fuel cost rises. At ${fmt(F, 2)} the cracker runs on NH₃ only. NH₃ cost covers all NH₃ fed (feedstock + fuel).`;
+}
+let costRows = [];
+
 let lastRows = [];
 function drawTable(m, U, uLab, conv) {
   const tot = m.fullTotal;
@@ -1098,7 +1169,7 @@ function drawTable(m, U, uLab, conv) {
 }
 
 // ---------- persistence, export, theme ----------
-const KEY = "gentariLcaCiV1";
+const KEY = "gentariLcaCiV2";
 const DEFAULTS = {};
 function snapshot() {
   const o = { segs: { ...segs }, scope: [...scope], v: {} };
@@ -1116,18 +1187,32 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(snapshot())); }
 $("btnReset").onclick = () => { restore(DEFAULTS.snap); try { localStorage.removeItem(KEY); } catch (e) {} update(); };
 $("btnPrint").onclick = () => window.print();
 $("btnCsv").onclick = () => {
-  const csv = lastRows.map((r) => r.map((c) => typeof c === "number" ? c.toPrecision(6) : `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const all = costRows.length ? lastRows.concat([[]], [["Cracker ratio comparison"]], costRows) : lastRows;
+  const csv = all.map((r) => r.map((c) => typeof c === "number" ? c.toPrecision(6) : `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "lca-carbon-intensity.csv"; a.click();
 };
 function setTheme(t) { document.documentElement.dataset.theme = t; $("btnTheme").textContent = t === "dark" ? "Light" : "Dark"; try { localStorage.setItem(KEY + "Theme", t); } catch (e) {} }
 $("btnTheme").onclick = () => { setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"); update(); };
 
-function setSheet(sh) {
-  document.body.classList.toggle("lr", sh === "lr");
-  document.querySelectorAll(".sheets button").forEach((b) => b.setAttribute("aria-selected", b.dataset.sheet === sh ? "true" : "false"));
-  try { localStorage.setItem(KEY + "Sheet", sh); } catch (e) {}
+// ---------- collapsible cards ----------
+const COLL_KEY = KEY + "Coll";
+let collapsed;
+try { collapsed = JSON.parse(localStorage.getItem(COLL_KEY) || "null"); } catch (e) { collapsed = null; }
+if (!Array.isArray(collapsed)) collapsed = ["p-src"];
+function applyColl() {
+  document.querySelectorAll(".panel, .node").forEach((el) => {
+    const c = collapsed.includes(el.id); el.classList.toggle("collapsed", c);
+    const b = el.querySelector(":scope > .panel-h .coll-btn, :scope > .nh .coll-btn"); if (b) b.setAttribute("aria-expanded", c ? "false" : "true");
+  });
 }
-document.querySelectorAll(".sheets button").forEach((b) => (b.onclick = () => setSheet(b.dataset.sheet)));
+document.querySelectorAll(".panel-h, .node > .nh").forEach((h) => h.addEventListener("click", (e) => {
+  if (e.target.closest("button:not(.coll-btn), input, select, a, label")) return;
+  const el = h.parentElement, id = el.id;
+  collapsed = collapsed.includes(id) ? collapsed.filter((x) => x !== id) : collapsed.concat(id);
+  try { localStorage.setItem(COLL_KEY, JSON.stringify(collapsed)); } catch (e) {}
+  applyColl();
+}));
+applyColl();
 
 // ---------- init ----------
 Object.entries(DEFAULT_GRID).forEach(([id, i]) => { if (i >= 0) $(id).value = String(i); });
@@ -1135,7 +1220,6 @@ applyScope(REGS.rfnbo.scope);
 DEFAULTS.snap = snapshot();
 try { restore(JSON.parse(localStorage.getItem(KEY) || "null")); } catch (e) {}
 try { setTheme(localStorage.getItem(KEY + "Theme") || "light"); } catch (e) { setTheme("light"); }
-try { setSheet(localStorage.getItem(KEY + "Sheet") || "detail"); } catch (e) { setSheet("detail"); }
 document.querySelectorAll(".nh3unit").forEach((s) => (s.dataset.prev = s.value));
 update();
 </script>

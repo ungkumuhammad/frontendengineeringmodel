@@ -75,7 +75,7 @@ export const MODULES: ModuleDefinition[] = [
     slug: "lca-carbon-intensity",
     title: "H₂/NH₃ Value-Chain LCA",
     description:
-      "Life-cycle carbon intensity from production, shipping, terminal storage and cracking to end use (fuel cell, gas turbine, engine) — compliance against EU RFNBO, Japan, Korea and the Singapore-Asia Taxonomy with the limit in any unit, grid emission factors by country, per-node breakdown and CSV export.",
+      "Life-cycle carbon intensity from production, shipping, terminal storage and cracking to end use — compliance against EU RFNBO, Japan, Korea and the Singapore-Asia Taxonomy in g CO₂e/MJ, kg CO₂e/kg H₂ or kg CO₂e/kg NH₃, a dual-fuel NH₃/diesel blend slider with voyage fuel cost, NH₃ vs natural-gas cost by cracker ratio, grid emission factors by country, per-node breakdown and CSV export.",
     category: "Commercial Assessment",
     htmlPath: "/modules/lca-carbon-intensity.html",
     icon: "leaf",
