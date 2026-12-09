@@ -18,6 +18,10 @@ See **[`Dashboard/README.md`](./Dashboard/README.md)** for:
 - Local development, Supabase setup, and admin bootstrap
 - Vercel deployment instructions
 
+**Hosting in the company's own environment (instead of Vercel + Supabase)?**
+Read **[`IT-HANDOVER.md`](./IT-HANDOVER.md)** — dependencies, gaps/decisions for IT,
+and step-by-step on-prem / container deployment.
+
 ### Quick start
 
 ```bash

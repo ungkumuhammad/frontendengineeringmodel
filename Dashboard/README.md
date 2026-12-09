@@ -8,6 +8,9 @@ control, admin-driven user management, and full login/activity auditing.
 Built with **Next.js (App Router) · TypeScript · TailwindCSS · React · Supabase
 · Vercel**.
 
+> **IT / self-hosting:** see [`../IT-HANDOVER.md`](../IT-HANDOVER.md) for
+> deploying without Vercel/Supabase (Dockerfile included).
+
 ---
 
 ## Table of contents
