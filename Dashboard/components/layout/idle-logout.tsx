@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { logout } from "@/app/login/actions";
+import { idleLogout } from "@/app/login/actions";
 
 /** Sign out after this long without user activity. */
 export const IDLE_TIMEOUT_MS = 5 * 60 * 60 * 1000;
@@ -29,7 +29,7 @@ export function IdleLogout() {
       if (done) return;
       done = true;
       localStorage.removeItem(STORAGE_KEY);
-      void logout("idle");
+      void idleLogout();
     };
     const check = () => {
       if (Date.now() - read() >= IDLE_TIMEOUT_MS) expire();
