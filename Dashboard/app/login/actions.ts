@@ -96,7 +96,7 @@ export async function login(
 }
 
 /** Sign out: stamp logout_time, record activity, clear session. */
-export async function logout(): Promise<void> {
+export async function logout(reason?: string): Promise<void> {
   const supabase = createClient();
   const {
     data: { user },
@@ -117,5 +117,5 @@ export async function logout(): Promise<void> {
   }
 
   await supabase.auth.signOut();
-  redirect("/login");
+  redirect(reason === "idle" ? "/login?reason=idle" : "/login");
 }

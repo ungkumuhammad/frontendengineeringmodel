@@ -4,7 +4,11 @@ import { getCurrentProfile } from "@/lib/auth";
 import { LoginForm } from "./login-form";
 
 // Public login page. No public sign-up — accounts are provisioned by an admin.
-export default async function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams?: { reason?: string };
+}) {
   // Already signed in? Bounce to the role-appropriate home. (This replaces the
   // equivalent redirect that used to live in middleware.)
   const profile = await getCurrentProfile();
@@ -32,6 +36,11 @@ export default async function LoginPage() {
         </div>
 
         <div className="rounded-lg border bg-card p-6 shadow-sm">
+          {searchParams?.reason === "idle" ? (
+            <div className="mb-4 rounded-md border bg-muted px-3 py-2 text-sm">
+              You were signed out after 5 hours of inactivity. Please log in again.
+            </div>
+          ) : null}
           <LoginForm />
         </div>
 

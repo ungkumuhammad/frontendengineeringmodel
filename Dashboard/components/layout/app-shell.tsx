@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Sidebar } from "./sidebar";
 import { Topbar } from "./topbar";
+import { IdleLogout } from "./idle-logout";
 import type { Profile } from "@/types";
 
 /** Responsive shell: sidebar + top nav wrapping the page content. */
@@ -20,6 +21,7 @@ export function AppShell({
 
   return (
     <div className="flex min-h-screen">
+      <IdleLogout />
       <Sidebar
         role={profile.role}
         hiddenModules={hiddenModules}
