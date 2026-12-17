@@ -28,6 +28,7 @@ separate module (or a terminal-type switch) rather than reusing the demand-drive
 |---|---|
 | Tank sizing | Required net from parcel + buffer rule, gross storage size rounded up or down, tank diameter/volumes, max fill vs loadable volume section to scale, throughput sensitivity of storage size (± 5 × 100 ktpa), nominal inventory cycle, shipping and jetty checks. Every panel folds from its header |
 | PGS 12 tank & levels | Section through a full-containment tank with the liquid levels to scale, level schedule per tank, live PGS 12 check of the design, open items and sources |
+| Storage level DD | Tests one fixed tank (default TEPSA T-101, Taurus) against its level ladder LLLL / LLL / NWL / HLL / HHLL / CHL / rim: checks L1–L12 with PASS / FAIL / GAP / INFO, CHL and LLL–LLLL scenarios, the drawing-height map, counterparty data request and gap list. Method: [`storage-level-dd-basis.md`](./storage-level-dd-basis.md). Does not drive the sizing tabs |
 | CAPEX & tariff | CAPEX from the reference cost curve, break-even storage tariff, throughput sensitivity of CAPEX and tariff (± 5 × 100 ktpa), market check against registered offers |
 | Optimum size | Repeats the sizing for MGC / LGC / VLAC / Other and picks the lowest storage + utilities + freight cost per tonne |
 | Economics register | Vopak Singapore fee (USD), Vopak tariffs, TEPSA quote, Project Titan benchmark, open questions, decision log — all editable, derived values live |
@@ -121,6 +122,29 @@ Buffer rules (selectable):
 
 TEPSA check (lumped level basis, 682 kg/m³): 30,000 t + (5 + 2) d × 1,425 t/d = 39,975 → 40,000 t; Ø55.0 m × 29.3 m;
 69,574 m³ nominal (datasheet 69,557 m³).
+
+## Storage level DD (TEPSA T-101)
+
+Tab **Storage level DD**. A due-diligence check of a tank that already has a counterparty level schedule, not a sizing
+method: the other tabs size a tank from demand, this one rebuilds every stated capacity, buffer and day-count from the
+ladder and tests it against the contract and the safeguards. Full method, check list and rules:
+[`storage-level-dd-basis.md`](./storage-level-dd-basis.md).
+
+- **Inputs** are layer thicknesses between adjacent level lines (rim → CHL, CHL → HHLL, HHLL → HLL, HLL → NWL, early buffer, parcel zone,
+  late buffer, LLL → LLLL, heel), the tank diameter and shell height, export rate, parcel, arrival tolerances and the contractual usable
+  mass. Density comes from **Product** (PGS 12:2025 Tabel 7). Defaults are the T-101 user basis, FEED-unconfirmed (Ø63 m, 28 m, 72.6 t/h,
+  28 kt parcel, 6 d + 6 d, 55 kt).
+- **GAP, never a plausible value:** average export rate, design receiving rate and alarm-to-stop response left blank or 0 print GAP in
+  every check that needs them.
+- **DD rules:** (1) a capacity with no level schedule behind it is a GAP; (2) CHL is a design limit, not an operating level, so the normal
+  maximum is NWL (L10a); (3) LLLL is a protective limit, so the LLL–LLLL band is a disclosed reserve, not usable capacity (L10b).
+- **Worked example** (T-101): useful LLL → NWL 49,740 t vs 55,000 t contractual, **FAIL**, short by 5,260 t (3,986 t even up to CHL, 3,136 t with
+  the LLL–LLLL band). The buffer layers (5.12 m) hold 6.24 d at 72.6 t/h, or exactly 6 d at ≈75.5 t/h: the drawing was probably sized on a
+  different rate. The geometry conflicts with KBR 59999-KBR-P-LST-001 Rev 0 (Ø57.6 m, 28.20 m, 73,500 m³ = the full shell volume): reported
+  as L2b, never averaged.
+- **Not the Scenario D check case.** *Load TEPSA check case* (Ø55.0 × 29.3 m, 40,000 t, Le Havre, lumped levels) is unchanged and unrelated
+  to T-101.
+- **Excel:** the full workbook has a **Level DD** sheet; every calculated cell is a formula on the Inputs sheet (CLAUDE.md convention).
 
 ## Voyage & fleet
 
@@ -229,6 +253,7 @@ so changing an input in Excel recalculates everything (the file asks Excel to re
 | Sizing | One column per ship class, the selected class and each sensitivity point: capacity build-up, levels, tank, plot, voyage, freight, CAPEX, tariff | formulas |
 | Finance | Finance engine (return, CPI, tax, depreciation, term), cash-flow schedule (up to 60 yrs), currency, utility fee, Vopak SG back-calculation | formulas |
 | PGS 12 Levels *(full)* | Level schedule per tank | formulas |
+| Level DD *(full)* | Storage level DD: ladder, derived quantities F3–F10, scenarios, checks L1–L12, height map | formulas |
 | CAPEX & Tariff *(full)* | CAPEX, tariff build-up, financial assumptions | formulas |
 | Ship Options *(full)* | All ship classes, lowest valid landed cost flagged | formulas |
 | PGS 12 Check *(full)* | Pass/fail checks | values at export, does not recalculate |
@@ -259,3 +284,5 @@ Limits: the financing build period takes up to 6 build years; the market-check t
 | 2026-10-14 | Cost database switch (TEPSA / Vopak Singapore) and a Euro / USD currency choice with editable FX. Vopak SG CAPEX is back-calculated from the S$75/MT fee (US$166.7M for 60,000 m³ at 500 ktpa, ±50 %) |
 | 2026-10-15 | Vopak SG: jetty / marine (TEPSA €20M = US$22M at 1.10) and other terminal scope added on top of the fee-funded tank CAPEX, duplicated from the TEPSA assumptions |
 | 2026-10-15 | Vopak SG 60,000 m³ is net (loadable) volume per Vopak, so the loadable ratio is 100 % (reference tank 40,896 t), not the TEPSA 84.3 % |
+| 2026-12-17 | Storage level & capacity DD basis adopted as the tab *Storage level DD* and the Excel sheet *Level DD*: TEPSA T-101 as the worked example (55 kt contractual vs 49,740 t LLL → NWL = FAIL). Separate from the Scenario D check case |
+| 2026-12-17 | DD rule 2 (CHL is a design limit, normal maximum = NWL) and rule 3 as default (LLLL protective, LLL–LLLL band a disclosed reserve). Counterparty-supplied inputs left blank are GAP |

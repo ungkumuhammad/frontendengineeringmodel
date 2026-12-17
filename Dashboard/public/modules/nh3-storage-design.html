@@ -536,6 +536,7 @@
     <div class="tabs" id="tabs">
       <button class="tab active" data-tab="sizing">Tank sizing</button>
       <button class="tab" data-tab="pgs">PGS 12 tank &amp; levels</button>
+      <button class="tab" data-tab="dd">Storage level DD</button>
       <button class="tab" data-tab="capex">CAPEX &amp; tariff</button>
       <button class="tab" data-tab="optimum">Optimum size</button>
       <button class="tab" data-tab="register">Economics register</button>
@@ -635,6 +636,98 @@
         <div class="panel">
           <div class="panel-h"><span class="t">Sources</span></div>
           <div class="panel-b"><ul class="plain" id="pgsSources"></ul></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- STORAGE LEVEL & CAPACITY DD (TEPSA T-101) ---------- -->
+    <div class="tabpane" id="pane-dd">
+      <div class="panel hero">
+        <div class="panel-h"><span class="t">Storage level &amp; capacity — due-diligence basis</span><span class="s" id="ddSub"></span></div>
+        <div class="panel-b"><div class="kpis" id="ddKpis"></div></div>
+      </div>
+      <div id="ddMsgs"></div>
+
+      <div class="panel">
+        <div class="panel-h"><span class="t">Inputs — counterparty level schedule and contract basis</span><span class="s">default = TEPSA T-101 (Taurus), user basis, FEED-unconfirmed</span></div>
+        <div class="panel-b">
+          <p class="note"><b>DD rule 1.</b> A capacity figure with no level schedule behind it is a GAP. Rebuild every stated capacity, buffer and day-count from the ladder below. <b>Rule 2.</b> CHL is a design limit, not an operating level. <b>Rule 3.</b> LLLL is a protective limit; the LLL–LLLL band is a disclosed reserve, not usable capacity. Density is taken from <b>Product</b> (PGS 12:2025 Tabel 7). Blank or 0 in a counterparty-supplied field = GAP; nothing is filled with a plausible value.</p>
+          <div class="row3">
+            <div class="field"><label>Inner-tank diameter D <span class="hint">m · I1</span></label><input type="number" step="0.1" min="0" data-path="dd.D"/></div>
+            <div class="field"><label>Stated shell height <span class="hint">m · I2</span></label><input type="number" step="0.01" min="0" data-path="dd.shellH"/></div>
+            <div class="field"><label>Drawing total height <span class="hint">m · printed on the drawing</span></label><input type="number" step="0.01" min="0" data-path="dd.drawingTotalM"/></div>
+          </div>
+          <p class="note"><b>Level ladder, layer thickness between adjacent level lines</b> (I3, read top to bottom on the counterparty drawing; the last row is the heel).</p>
+          <div class="row3">
+            <div class="field"><label>Tank rim → CHL <span class="hint">m</span></label><input type="number" step="0.01" min="0" data-path="dd.chlToRimM"/></div>
+            <div class="field"><label>CHL → HHLL <span class="hint">m</span></label><input type="number" step="0.01" min="0" data-path="dd.hhllToChlM"/></div>
+            <div class="field"><label>HHLL → HLL <span class="hint">m</span></label><input type="number" step="0.01" min="0" data-path="dd.hllToHhllM"/></div>
+            <div class="field"><label>HLL → NWL <span class="hint">m</span></label><input type="number" step="0.01" min="0" data-path="dd.nwlToHllM"/></div>
+            <div class="field"><label>Early-arrival buffer <span class="hint">m, NWL → parcel top</span></label><input type="number" step="0.01" min="0" data-path="dd.earlyBufM"/></div>
+            <div class="field"><label>Parcel zone <span class="hint">m</span></label><input type="number" step="0.01" min="0" data-path="dd.parcelM"/></div>
+            <div class="field"><label>Late-arrival buffer <span class="hint">m, parcel bottom → LLL</span></label><input type="number" step="0.01" min="0" data-path="dd.lateBufM"/></div>
+            <div class="field"><label>LLL → LLLL <span class="hint">m, pump-running band</span></label><input type="number" step="0.01" min="0" data-path="dd.llllToLllM"/></div>
+            <div class="field"><label>LLLL → tank bottom <span class="hint">m, heel</span></label><input type="number" step="0.01" min="0" data-path="dd.bottomToLlllM"/></div>
+          </div>
+          <p class="note"><b>Operating and contract basis</b></p>
+          <div class="row3">
+            <div class="field"><label>Maximum export rate <span class="hint">t/h · I5</span></label><input type="number" step="0.1" min="0" data-path="dd.exportTph"/></div>
+            <div class="field"><label>Average export rate <span class="hint">t/h, blank = GAP</span></label><input type="number" step="0.1" min="0" data-path="dd.avgExportTph"/></div>
+            <div class="field"><label>Largest parcel <span class="hint">t · I6</span></label><input type="number" step="100" min="0" data-path="dd.parcelT"/></div>
+            <div class="field"><label>Early-arrival tolerance <span class="hint">days · I7</span></label><input type="number" step="0.5" min="0" data-path="dd.earlyDays"/></div>
+            <div class="field"><label>Late-arrival tolerance <span class="hint">days · I7</span></label><input type="number" step="0.5" min="0" data-path="dd.lateDays"/></div>
+            <div class="field"><label>Stated useful capacity <span class="hint">t, counterparty figure</span></label><input type="number" step="100" min="0" data-path="dd.statedUsefulT"/></div>
+            <div class="field"><label>Contractual usable capacity <span class="hint">t · I8</span></label><input type="number" step="100" min="0" data-path="dd.contractT"/></div>
+            <div class="field"><label>Drawing resolution <span class="hint">m, the only tolerance used</span></label><input type="number" step="0.01" min="0" data-path="dd.resolutionM"/></div>
+          </div>
+          <p class="note"><b>Counterparty-supplied, GAP until entered</b></p>
+          <div class="row3">
+            <div class="field"><label>Design receiving rate <span class="hint">t/h · I9, blank = GAP</span></label><input type="number" step="10" min="0" data-path="dd.receiveTph"/></div>
+            <div class="field"><label>Alarm-to-stop response <span class="hint">min · I10: operator + valve closure + ship pump stop, blank = GAP</span></label><input type="number" step="1" min="0" data-path="dd.responseMin"/></div>
+          </div>
+          <p class="note"><b>Declared normal operating window</b> (I13) and the geometry in another document (KBR Rev 0)</p>
+          <div class="row3">
+            <div class="field"><label>Declared normal maximum</label>
+              <select data-path="dd.normalMax"><option value="NWL">NWL — normal max operating level</option><option value="HLL">HLL — high alarm level</option><option value="HHLL">HHLL — high-high level</option><option value="CHL">CHL — design liquid level</option></select></div>
+            <div class="field"><label>Declared normal minimum</label>
+              <select data-path="dd.normalMin"><option value="LLL">LLL — normal min operating level</option><option value="LLLL">LLLL — min pump running level</option></select></div>
+            <div class="field"><label>Other document: diameter <span class="hint">m, KBR Rev 0; 0 = none</span></label><input type="number" step="0.1" min="0" data-path="dd.kbrD"/></div>
+            <div class="field"><label>Other document: shell height <span class="hint">m</span></label><input type="number" step="0.01" min="0" data-path="dd.kbrShellH"/></div>
+            <div class="field"><label>Other document: working capacity <span class="hint">m³</span></label><input type="number" step="100" min="0" data-path="dd.kbrWorkingM3"/></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><span class="t">Level ladder</span><span class="s" id="ddLadderSub"></span></div>
+        <div class="tbl-wrap"><table class="dt" id="ddLadder"></table></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><span class="t">Acceptance checks L1–L12</span><span class="s">live — PASS · FAIL · GAP · INFO</span></div>
+        <div class="tbl-wrap"><table class="dt" id="ddChecks"></table></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><span class="t">Why CHL is not an operating level, and what the LLL–LLLL band can and cannot do</span><span class="s">DD rules 2 and 3</span></div>
+        <div class="tbl-wrap"><table class="dt" id="ddScen"></table></div>
+        <div class="panel-b"><ul class="plain" id="ddScenNotes"></ul></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><span class="t">What the drawing's left-hand heights are</span><span class="s" id="ddMapSub"></span></div>
+        <div class="tbl-wrap"><table class="dt" id="ddMap"></table></div>
+        <div class="panel-b"><p class="note" id="ddMapNote"></p></div>
+      </div>
+
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-h"><span class="t">Counterparty data request (any storage)</span></div>
+          <div class="panel-b"><ol class="gaps" id="ddRequest"></ol></div>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><span class="t">Gap list carried</span></div>
+          <div class="panel-b"><ol class="gaps" id="ddGaps"></ol></div>
         </div>
       </div>
     </div>
@@ -790,6 +883,13 @@ const DEFAULTS = {
   // PGS 12 level stack. Freeboard 0.5 m is PGS 12 (1999) §6.4.1.6; the response times and the
   // pump heel are PLACEHOLDERS — PGS 12 sets no value (HAZOP/SIL study and pump vendor do).
   levels: { freeboardM: 0.5, extraFreeboardM: 0, tripMin: 5, alarmMin: 30, lallM: 1.5, lowAlarmMin: 30 },
+  // Storage level & capacity DD basis (docs/storage-level-dd-basis.md). Default = TEPSA T-101, Taurus: user basis, FEED-unconfirmed.
+  // Heights are layer thicknesses between adjacent level lines on the counterparty drawing. 0 / blank in a counterparty-supplied field = GAP.
+  dd: { D: 63, shellH: 28, drawingTotalM: 28.02, resolutionM: 0.01,
+    chlToRimM: 2.00, hhllToChlM: 0.20, hllToHhllM: 0.20, nwlToHllM: 0.20, earlyBufM: 5.12, parcelM: 13.17, lateBufM: 5.12, llllToLllM: 1.00, bottomToLlllM: 1.00,
+    exportTph: 72.6, avgExportTph: 0, parcelT: 28000, earlyDays: 6, lateDays: 6, statedUsefulT: 50000, contractT: 55000,
+    receiveTph: 0, responseMin: 0, normalMax: "NWL", normalMin: "LLL",
+    kbrD: 57.6, kbrShellH: 28.2, kbrWorkingM3: 73500 },
   utilities: { powerKWhPerT: 10.3, powerPriceEurMWh: 150, markupPct: 10, bogPctPerDay: 0.04 },
   // refNetT: TEPSA's €185M is for its 40,000 t loadable tank (58,651 m³ × 682 kg/m³), so CAPEX scales on loadable volume.
   // db: which cost database sets the CAPEX reference: "tepsa" (quoted in EUR) or "vopaksg" (quoted in S$, held in USD;
@@ -841,6 +941,14 @@ const DEFAULTS = {
       "Supply load port: round trip days to Le Havre, all-in (default 33 d placeholder)",
       "Charter hire, fuel consumption and port costs by ship class (placeholders)",
       "TEPSA: level set-point schedule (max design level, overfill trip, high/low alarms, pump trip) behind the 3.1 m top / 1.5 m heel calibration",
+      "TEPSA T-101: level set-point schedule with heights above tank bottom and a definition of each level, including what CHL stands for (DD request 1)",
+      "TEPSA T-101: which levels are alarms and which are trips, high and low (incl. LLL and LLLL), and the SIL target of each loop (M17/M18) (DD request 3)",
+      "TEPSA T-101: LOPA / HAZOP overfill results; alarm-to-trip time, valve closure time, ship-pump stop time; design receiving rate per vessel class (DD requests 4, 5)",
+      "TEPSA T-101: pump-vendor minimum pump-running level, NPSH / submergence basis and run-down between LLL and LLLL (DD request 6)",
+      "TEPSA T-101: design cycles at the design liquid level; relief and BOG cases at high fill (DD request 7)",
+      "TEPSA T-101: which geometry is current — Ø63 m / 28 m (user basis) or Ø57.6 m / 28.20 m, 73,500 m³ (KBR 59999-KBR-P-LST-001 Rev 0)? Name the controlling document and revision (DD request 8)",
+      "TEPSA T-101: basis of the left-hand heights — export rate and density behind the 5.12 m buffers (6 d at 72.6 t/h gives 4.92 m; 5.12 m fits ≈75.5–75.6 t/h), the 0.20 / 1.00 / 2.00 m allowances, and the unrounded source Excel (DD request 9)",
+      "TEPSA T-101: 55 kt contractual usable vs 49.7 kt LLL→NWL — short by ≈5.3 kt (≈4.0 kt even up to CHL); which levels does the HoT count as usable?",
       "Pump vendor: minimum submergence of the in-tank pumps — sets the unusable heel (PGS 12 M10/M30)",
       "HAZOP/SIL: overfill-trip and alarm response times at 650 t/h (PGS 12 M17/M18 set no value)",
       "NEN-EN 14620-1 (not held): freeboard / seismic slosh allowance and allowable shell stress",
@@ -861,6 +969,8 @@ const DEFAULTS = {
       { date: "2026-10-15", text: "Vopak SG 60,000 m³ is net (loadable) volume per Vopak: loadable ratio 100 % (reference tank 40,896 t), not the TEPSA 84.3 %" },
       { date: "2026-10-15", text: "Vopak SG: jetty / marine (TEPSA's €20M = US$22M at 1.10) and other terminal scope (€0M) added on top of the fee-funded tank CAPEX, duplicated from the TEPSA assumptions; editable" },
       { date: "2026-10-14", text: "Cost database switch (CAPEX basis): TEPSA (EUR, quoted CAPEX) or Vopak Singapore (USD). Vopak SG gives only a fee (S$75/MT, 500 ktpa terminal, 60,000 m³ tank, ±50 %), so its CAPEX is back-calculated with the same finance engine and scaled on loadable volume like the TEPSA reference. CAPEX and tariff outputs can be shown in EUR or USD for either database (Currency field; FX = USD per EUR, editable, default 1.10)" },
+      { date: "2026-12-17", text: "Storage level & capacity DD basis adopted into the module (Storage level DD tab): level ladder LLLL/LLL/NWL/HLL/HHLL/CHL/rim from the counterparty drawing, checks L1–L12, TEPSA T-101 as worked example (Ø63 m, 28 kt parcel, 72.6 t/h, 55 kt contract). Separate from the Scenario D check case (Ø55 m, 40 kt, Le Havre)" },
+      { date: "2026-12-17", text: "DD rule 2: CHL is a design limit, not an operating level; normal maximum = NWL. DD rule 3 (default, reviewable): LLLL is a protective limit; the LLL–LLLL band is a disclosed reserve, not usable capacity. Counterparty-supplied inputs left blank are GAP; nothing is filled with a plausible value" },
     ],
   },
 };
@@ -1319,6 +1429,7 @@ function recalc() {
   renderSummaries(sz, cx);
   renderSizing(sz);
   renderPgs(sz);
+  renderDd(sz);
   renderCapex(sz, cx);
   renderSensitivity(sensitivityData());
   renderOptimum();
@@ -1512,7 +1623,7 @@ function renderVoyage(sz) {
 // ═══════════════════════════════════════════════════════════════
 //   PGS 12 TANK & LEVELS
 // ═══════════════════════════════════════════════════════════════
-const ST = { ok: ["ok", "OK"], warn: ["warn", "Check"], bad: ["bad", "Fail"], info: ["info", "Info"], req: ["info", "Required"], gap: ["gap", "GAP"], risk: ["bad", "Risk"] };
+const ST = { pass: ["ok", "PASS"], fail: ["bad", "FAIL"], ok: ["ok", "OK"], warn: ["warn", "Check"], bad: ["bad", "Fail"], info: ["info", "Info"], req: ["info", "Required"], gap: ["gap", "GAP"], risk: ["bad", "Risk"] };
 function stBadge(k) { const [c, t] = ST[k] || ST.info; return `<span class="st st-${c}">${t}</span>`; }
 
 // Level schedule per tank, top to bottom. basis = where the level comes from; tag = CLAUDE.md-style status.
@@ -1645,6 +1756,234 @@ function renderPgs(sz) {
   ].map((x) => `<li>${x}</li>`).join("");
   drawSection(sz);
 }
+
+// ═══════════════════════════════════════════════════════════════
+//   STORAGE LEVEL & CAPACITY — DUE-DILIGENCE BASIS (docs/storage-level-dd-basis.md)
+//   A fixed, given tank (default TEPSA T-101, Taurus) is tested against its level ladder. It does not drive the sizing tabs.
+//   Formulas F1–F10 and checks L1–L12 are those of the design basis; the Excel sheet "Level DD" repeats them as live formulas.
+// ═══════════════════════════════════════════════════════════════
+const DD_ST = { PASS: "pass", FAIL: "fail", GAP: "gap", INFO: "info", RISK: "risk" };
+const sgn = (x, d = 0) => (x < 0 ? "−" : "+") + fmt(Math.abs(x), d);
+
+function ddCalc(sz) {
+  const d = P.dd, z = (x) => Math.max(0, num(x));
+  const D = z(d.D), rho = sz.dens, A = Math.PI / 4 * D * D;               // F1
+  if (!(A > 0) || !(rho > 0)) return { valid: false };
+  const tpm = A * rho / 1000;                                              // F2  t per metre of level
+  const mass = (h) => h * tpm, vol = (h) => h * A;                         // F3
+  const Q = z(d.exportTph), Qavg = z(d.avgExportTph), Qrx = z(d.receiveTph), resp = z(d.responseMin), res = z(d.resolutionM);
+  const days = (t, q) => (q > 0 ? t / (q * 24) : NaN);                     // F5
+  const lv = { bottom: 0 };
+  lv.llll = z(d.bottomToLlllM); lv.lll = lv.llll + z(d.llllToLllM); lv.pBot = lv.lll + z(d.lateBufM); lv.pTop = lv.pBot + z(d.parcelM);
+  lv.nwl = lv.pTop + z(d.earlyBufM); lv.hll = lv.nwl + z(d.nwlToHllM); lv.hhll = lv.hll + z(d.hllToHhllM); lv.chl = lv.hhll + z(d.hhllToChlM); lv.rim = lv.chl + z(d.chlToRimM);
+  const parcelT = z(d.parcelT), contractT = z(d.contractT), statedT = z(d.statedUsefulT);
+  const useful = mass(lv.nwl - lv.lll), usefulChl = mass(lv.chl - lv.lll);  // F6
+  const band = mass(lv.lll - lv.llll), nwlChl = mass(lv.chl - lv.nwl);
+  const step = z(d.hllToHhllM), stepT = mass(step);
+  const hParcel = parcelT / tpm;                                           // F4
+  const hPre = lv.nwl - hParcel, hPreChl = lv.chl - hParcel;               // F7
+  const hReq = contractT / tpm;                                            // F8
+  const tStepMin = Qrx > 0 ? stepT / Qrx * 60 : NaN;                       // F9
+  const parcelExportD = days(parcelT, Q);                                  // F10
+  const dEarly = days(mass(z(d.earlyBufM)), Q), dLate = days(mass(z(d.lateBufM)), Q);
+  const bandD = days(band, Q), nwlChlD = days(nwlChl, Q);
+
+  const chk = [], add = (id, name, crit, val, v) => chk.push({ id, name, crit, val, v });
+  // L1 ladder order
+  const seq = [lv.llll, lv.lll, lv.nwl, lv.hll, lv.hhll, lv.chl, lv.rim];
+  add("L1", "Ladder order", "LLLL < LLL < NWL < HLL < HHLL < CHL < rim, strictly. Logical consistency.",
+    seq.every((x, i) => i === 0 || x > seq[i - 1]) ? "strictly ascending" : "ladder is not strictly ascending: a layer has zero or negative thickness",
+    seq.every((x, i) => i === 0 || x > seq[i - 1]) ? "PASS" : "FAIL");
+  // L2 geometry
+  const dDraw = z(d.drawingTotalM) - lv.rim, dShell = z(d.shellH) - lv.rim;
+  add("L2", "Geometry reconciliation", "Sum of segments = drawing total = stated shell height; equals every other document's geometry. Differences are reported, never averaged (CLAUDE.md §6).",
+    `segments sum ${fmt(lv.rim, 2)} m · drawing total ${fmt(z(d.drawingTotalM), 2)} m (${sgn(dDraw, 2)}) · stated shell ${fmt(z(d.shellH), 2)} m (${sgn(dShell, 2)})`,
+    Math.abs(dDraw) <= res + 1e-9 ? "INFO" : "FAIL");
+  const kD = z(d.kbrD), kH = z(d.kbrShellH), kVol = Math.PI / 4 * kD * kD * kH, kW = z(d.kbrWorkingM3);
+  if (kD > 0 && kH > 0) {
+    const conflict = Math.abs(D - kD) > res + 1e-9 || Math.abs(z(d.shellH) - kH) > res + 1e-9;
+    add("L2b", "Geometry vs other document (KBR Rev 0)", "One of two bases is superseded; which is a counterparty question (request 8). Not averaged.",
+      `Ø${fmt(D, 1)} × ${fmt(z(d.shellH), 2)} m here vs Ø${fmt(kD, 1)} × ${fmt(kH, 2)} m in the other document.` +
+      (kW > 0 ? ` Its ${fmt(kW)} m³ working capacity vs ${fmt(kVol, 1)} m³ full shell${kW >= kVol * 0.999 ? ": equals the full shell volume, so it leaves no level freeboard and cannot be a true usable figure" : ""}.` : ""),
+      conflict ? "RISK" : "PASS");
+  } else add("L2b", "Geometry vs other document (KBR Rev 0)", "One of two bases is superseded; which is a counterparty question (request 8).", "No other-document geometry entered", "GAP");
+  // L3 parcel layer
+  const parcelLayerT = mass(z(d.parcelM)), parcelDiff = parcelLayerT - parcelT, parcelTol = mass(res);
+  add("L3", "Parcel layer", "Layer height × A × ρ ≥ stated parcel, within the drawing's own resolution (F4).",
+    parcelT > 0 ? `${fmt(parcelLayerT)} t vs ${fmt(parcelT)} t (${sgn(parcelDiff)} t; ${fmt(res, 2)} m resolution = ${fmt(parcelTol)} t); exact height ${fmt(hParcel, 3)} m` : "Parcel not stated",
+    parcelT > 0 ? (parcelDiff >= -parcelTol - 1e-6 ? "PASS" : "FAIL") : "GAP");
+  // L4 buffers
+  add("L4", "Buffer days", "Computed days ≥ stated days at the stated rate; also report days at the average rate (F5).",
+    Q > 0 ? `early ${fmt(dEarly, 2)} d · late ${fmt(dLate, 2)} d at ${fmt(Q, 1)} t/h vs ${fmt(z(d.earlyDays), 1)} d / ${fmt(z(d.lateDays), 1)} d stated. At the average rate: ${Qavg > 0 ? `${fmt(days(mass(z(d.earlyBufM)), Qavg), 2)} d / ${fmt(days(mass(z(d.lateBufM)), Qavg), 2)} d at ${fmt(Qavg, 1)} t/h` : "GAP (average rate not supplied)"}` : "Export rate not supplied",
+    Q > 0 ? (dEarly >= z(d.earlyDays) - 1e-9 && dLate >= z(d.lateDays) - 1e-9 ? "PASS" : "FAIL") : "GAP");
+  // L5 useful
+  add("L5", "Useful capacity", "Reproduces the stated useful figure; report the difference (F6). Useful = LLL to NWL.",
+    `${fmt(useful)} t (LLL→NWL)${statedT > 0 ? ` vs ${fmt(statedT)} t stated (${sgn(useful - statedT)} t)` : ""}; ${fmt(usefulChl)} t if taken to CHL`, "INFO");
+  // L6 contract fit
+  add("L6", "Contract fit", "Useful (NWL basis) ≥ contractual usable (F8; HoT / TSA).",
+    contractT > 0 ? (useful >= contractT
+      ? `${fmt(useful)} t vs ${fmt(contractT)} t contractual: covers it by ${fmt(useful - contractT)} t`
+      : `${fmt(useful)} t vs ${fmt(contractT)} t contractual: short by ${fmt(contractT - useful)} t (${usefulChl >= contractT ? "covered" : `${fmt(contractT - usefulChl)} t short`} even at CHL). Needs a ${fmt(hReq, 2)} m column vs ${fmt(lv.nwl - lv.lll, 2)} m (${sgn(hReq - (lv.nwl - lv.lll), 2)} m)`) : "Contractual capacity not supplied",
+    contractT > 0 ? (useful >= contractT ? "PASS" : "FAIL") : "GAP");
+  // L7 parcel headroom
+  add("L7", "Parcel headroom", "Normal pre-arrival level ≤ h_pre,max = NWL − h_parcel (F7); report.",
+    `pre-arrival level ≤ ${fmt(hPre, 2)} m on an NWL basis (${fmt(mass(hPre - lv.lll))} t above LLL); ${fmt(hPreChl, 2)} m on a CHL basis`, "INFO");
+  // L8 alarm-step time
+  add("L8", "Alarm-step time", "t_step > operator response + valve closure + ship pump stop (F9). Inputs I9, I10 from LOPA; GAP until supplied.",
+    Qrx > 0 && resp > 0 ? `one ${fmt(step, 2)} m step = ${fmt(stepT)} t (${fmt(vol(step))} m³) takes ${fmt(tStepMin, 1)} min at ${fmt(Qrx)} t/h vs ${fmt(resp, 1)} min response`
+      : `${fmt(stepT)} t (${fmt(vol(step))} m³) per ${fmt(step, 2)} m step; receiving rate and response times not supplied`,
+    Qrx > 0 && resp > 0 ? (tStepMin > resp ? "PASS" : "FAIL") : "GAP");
+  // L9 rim clearance
+  add("L9", "Rim clearance", "Report CHL-to-rim distance against the PGS 12 clearance rule: ≥ 500 mm below the top of the cylindrical shell (PGS 12:1999 §6.4.1.6, superseded edition; the 2025 body is not held).",
+    `${fmt(z(d.chlToRimM), 2)} m vs ${fmt(PGS12.freeboardMinM, 2)} m`, "INFO");
+  // L10 declared operating window
+  const LVN = { NWL: lv.nwl, HLL: lv.hll, HHLL: lv.hhll, CHL: lv.chl, LLL: lv.lll, LLLL: lv.llll }, nmax = ["NWL", "HLL", "HHLL", "CHL"].includes(d.normalMax) ? d.normalMax : "NWL";
+  add("L10a", "Normal maximum", "Declared normal maximum ≤ NWL (DD rule 2).",
+    `declared ${nmax} at ${fmt(LVN[nmax], 2)} m` + (nmax === "NWL" ? "" : `: ${nmax === "HLL" ? "HLL is" : nmax === "HHLL" ? "HLL and HHLL are" : "HLL and HHLL are"} exceeded in normal operation, so alarms or trips stand, or the set-points are moved or defeated`),
+    nmax === "NWL" ? "PASS" : "FAIL");
+  const nmin = d.normalMin === "LLLL" ? "LLLL" : "LLL";
+  add("L10b", "Normal minimum", "Declared normal minimum ≥ LLL (DD rule 3, proposed).",
+    `declared ${nmin} at ${fmt(LVN[nmin], 2)} m` + (nmin === "LLL" ? "" : ": no margin before the in-tank pumps trip"), nmin === "LLL" ? "PASS" : "FAIL");
+  add("L11", "Level safeguards", "Dual independent level measurement, high-level protection and SIL-classified instrumented safeguards as separate layers (PGS 12:2025 M16, M17, M18; titles held, bodies not).",
+    "No P&IDs; M16–M18 bodies not held", "GAP");
+  add("L12", "Operating-level control", "Level, pressure and temperature continuously monitored with documented response to deviations (PGS 12:2025 M86; title held, body not).",
+    "As L11", "GAP");
+
+  const scen = [
+    { n: "NWL → CHL (running at the design limit)", h: lv.chl - lv.nwl },
+    { n: "One alarm step (HLL → HHLL)", h: step },
+    { n: "LLL → LLLL (pump-running band)", h: lv.lll - lv.llll },
+    { n: "Useful, LLL → NWL (normal window)", h: lv.nwl - lv.lll, c: true },
+    { n: "+ LLL–LLLL band", h: lv.nwl - lv.llll, c: true },
+    { n: "+ LLL–LLLL band + NWL → CHL", h: lv.chl - lv.llll, c: true },
+  ].map((s) => ({ ...s, v: vol(s.h), t: mass(s.h), dy: days(mass(s.h), Q), short: s.c && contractT > 0 ? contractT - mass(s.h) : NaN }));
+
+  const needBuf = (dN) => (Q > 0 ? dN * 24 * Q / tpm : NaN), impliedQ = (h, dN) => (dN > 0 ? h * tpm / (dN * 24) : NaN);
+  const hmap = [
+    { cell: fmt(z(d.chlToRimM), 2), layer: "CHL → rim", kind: "Dedicated allowance", t: mass(z(d.chlToRimM)), note: "n/a; basis GAP (only the superseded 1999 0.5 m reference)" },
+    { cell: fmt(z(d.hhllToChlM), 2), layer: "HHLL → CHL", kind: "Dedicated allowance", t: mass(z(d.hhllToChlM)), note: "n/a; basis GAP" },
+    { cell: fmt(z(d.hllToHhllM), 2), layer: "HLL → HHLL", kind: "Dedicated allowance", t: mass(z(d.hllToHhllM)), note: "n/a; basis GAP" },
+    { cell: fmt(z(d.nwlToHllM), 2), layer: "NWL → HLL", kind: "Dedicated allowance", t: mass(z(d.nwlToHllM)), note: "n/a; basis GAP" },
+    { cell: fmt(z(d.earlyBufM), 2), layer: "Early-arrival buffer", kind: "Calculated (days × rate)", t: mass(z(d.earlyBufM)), buf: [z(d.earlyBufM), z(d.earlyDays)] },
+    { cell: fmt(z(d.parcelM), 2), layer: "Parcel zone", kind: "Calculated (parcel)", t: mass(z(d.parcelM)), par: true },
+    { cell: fmt(z(d.lateBufM), 2), layer: "Late-arrival buffer", kind: "Calculated (days × rate)", t: mass(z(d.lateBufM)), buf: [z(d.lateBufM), z(d.lateDays)] },
+    { cell: fmt(z(d.llllToLllM), 2), layer: "LLL → LLLL (pump-running band)", kind: "Dedicated allowance", t: mass(z(d.llllToLllM)), note: "n/a; pump vendor basis GAP" },
+    { cell: fmt(z(d.bottomToLlllM), 2), layer: "LLLL → tank bottom (heel)", kind: "Dedicated allowance", t: mass(z(d.bottomToLlllM)), note: "n/a; heel definition GAP" },
+  ].map((r) => {
+    if (r.buf) {
+      const [h, dN] = r.buf, need = needBuf(dN), iq = impliedQ(h, dN), ok = Q > 0 && Math.abs(h - need) <= res + 1e-9;
+      r.ok = Q > 0 ? ok : null;
+      r.note = Q > 0 ? `${ok ? "Yes" : "No"}: ${fmt(dN, 1)} d at ${fmt(Q, 1)} t/h needs ${fmt(need, 2)} m; ${fmt(h, 2)} m holds ${fmt(days(mass(h), Q), 2)} d at ${fmt(Q, 1)} t/h, or exactly ${fmt(dN, 1)} d at ${fmt(iq, 1)} t/h` : "Export rate not supplied";
+      r.iq = iq;
+    } else if (r.par) {
+      const ok = parcelT > 0 && Math.abs(z(d.parcelM) - hParcel) <= res + 1e-9;
+      r.ok = parcelT > 0 ? ok : null;
+      r.note = parcelT > 0 ? `${ok ? "Yes" : "No"}: ${fmt(parcelT)} t at ${fmt(rho, 1)} kg/m³ needs ${fmt(hParcel, 3)} m (${fmt(hParcel, 2)} m rounded)` : "Parcel not stated";
+    }
+    return r;
+  });
+  const allowM = z(d.chlToRimM) + z(d.hhllToChlM) + z(d.hllToHhllM) + z(d.nwlToHllM) + z(d.llllToLllM) + z(d.bottomToLlllM);
+  const calcM = z(d.earlyBufM) + z(d.parcelM) + z(d.lateBufM);
+  const bufMismatch = hmap.filter((r) => r.buf && r.ok === false);
+  return { valid: true, D, rho, A, tpm, Q, lv, useful, usefulChl, band, nwlChl, step, stepT, hParcel, hPre, hPreChl, hReq, tStepMin, parcelExportD, dEarly, dLate, bandD, nwlChlD,
+    contractT, parcelT, statedT, chk, scen, hmap, allowM, calcM, bufMismatch, mass, vol, kVol };
+}
+
+function renderDd(sz) {
+  const r = ddCalc(sz), tag = (v) => stBadge(DD_ST[v] || "info");
+  if (!r.valid) {
+    $("ddSub").textContent = "";
+    $("ddKpis").innerHTML = "";
+    $("ddMsgs").innerHTML = `<div class="msg msg-err">No valid geometry or density: enter a diameter above 0 under Inputs.</div>`;
+    ["ddLadder", "ddChecks", "ddScen", "ddMap"].forEach((id) => { $(id).innerHTML = ""; });
+    $("ddScenNotes").innerHTML = ""; $("ddMapNote").textContent = ""; return;
+  }
+  const L = r.lv, d = P.dd, z = (x) => Math.max(0, num(x));
+  const fails = r.chk.filter((c) => c.v === "FAIL" || c.v === "RISK").length, gaps = r.chk.filter((c) => c.v === "GAP").length;
+  $("ddSub").textContent = `Ø${fmt(r.D, 1)} m × ${fmt(L.rim, 2)} m · ρ ${fmt(r.rho, 1)} kg/m³ · 1 m = ${fmt(r.tpm)} t`;
+  const l6 = r.chk.find((c) => c.id === "L6");
+  $("ddKpis").innerHTML =
+    kpi("Useful, LLL → NWL", fmt(r.useful), "t", `${fmt(L.nwl - L.lll, 2)} m · ${fmt(days2(r.useful, r.Q), 1)} d at ${fmt(r.Q, 1)} t/h`, true) +
+    kpi("Contractual usable", fmt(r.contractT), "t", r.contractT > 0 ? (r.useful >= r.contractT ? `covered by ${fmt(r.useful - r.contractT)} t` : `short by ${fmt(r.contractT - r.useful)} t`) : "not supplied") +
+    kpi("Column needed", fmt(r.hReq, 2), "m", `vs ${fmt(L.nwl - L.lll, 2)} m LLL → NWL`) +
+    kpi("Pre-arrival level ≤", fmt(r.hPre, 2), "m", `for a ${fmt(r.parcelT)} t parcel · NWL basis`) +
+    kpi("Checks", `${fails} fail · ${gaps} gap`, "", `${r.chk.length} rows, L1–L12`);
+
+  const m = [];
+  m.push(["info", `This tab tests one fixed tank against its level ladder (DD rule 1). It does not drive the sizing tabs, and it is <b>not</b> the Scenario D check case (Ø55.0 × 29.3 m, 40,000 t, Le Havre). Default inputs are the TEPSA T-101 (Taurus) <b>user basis, FEED-unconfirmed</b>.`]);
+  if (l6 && l6.v === "FAIL") m.push(["err", `<b>Contract fit FAIL (L6).</b> ${l6.val}.`]);
+  const l2b = r.chk.find((c) => c.id === "L2b");
+  if (l2b && l2b.v === "RISK") m.push(["warn", `<b>Geometry conflict (L2b).</b> ${l2b.val}`]);
+  if (d.normalMax !== "NWL") m.push(["err", `<b>Normal maximum declared at ${esc(d.normalMax)} (L10a).</b> CHL is a design limit, not an operating level; normal operation must sit at or below NWL.`]);
+  if (d.normalMin === "LLLL") m.push(["err", `<b>Normal minimum declared at LLLL (L10b).</b> Operating at LLLL leaves nothing before the in-tank pumps trip.`]);
+  if (r.bufMismatch.length) m.push(["warn", `<b>Buffer layers do not reproduce</b> from the stated days and rate: ${r.bufMismatch.map((x) => x.layer).join(" and ")}. See the height map below.`]);
+  $("ddMsgs").innerHTML = m.map(([k, t]) => `<div class="msg msg-${k}">${t}</div>`).join("");
+
+  // Level ladder, top to bottom. Layer = the layer between this level and the one below it.
+  const lad = [
+    ["Tank rim (top of tank)", L.rim, "CHL → rim allowance", z(d.chlToRimM), "Top of the inner-tank shell.", "INFO"],
+    ["CHL — design liquid level", L.chl, "HHLL → CHL step", z(d.hhllToChlM), "Highest liquid level the inner tank is designed for. The expansion of “CHL” is not given on the drawing.", "GAP"],
+    ["HHLL — high-high liquid level", L.hhll, "HLL → HHLL step", z(d.hllToHhllM), "Upper trip / emergency level. Function (alarm vs trip, SIL) is not stated.", "GAP"],
+    ["HLL — high liquid level", L.hll, "NWL → HLL step", z(d.nwlToHllM), "High alarm level.", "GAP"],
+    ["NWL — normal max. operating level", L.nwl, "Early-arrival buffer", z(d.earlyBufM), "Top of the normal operating window.", "INFO"],
+    ["Parcel top", L.pTop, "Parcel zone", z(d.parcelM), "Top of the layer a full parcel occupies (derived).", "INFO"],
+    ["Parcel bottom", L.pBot, "Late-arrival buffer", z(d.lateBufM), "Bottom of the parcel zone (derived).", "INFO"],
+    ["LLL — normal min. operating level", L.lll, "Pump-running band", z(d.llllToLllM), "Bottom of the normal operating window.", "GAP"],
+    ["LLLL — min. pump running level", L.llll, "Heel", z(d.bottomToLlllM), "Lowest level at which the in-tank pumps may run; set by the pump vendor (NPSH / submergence).", "GAP"],
+    ["Tank bottom", 0, "", NaN, "", ""],
+  ];
+  const key = new Set(["CHL", "NWL", "LLL"]);
+  $("ddLadderSub").textContent = `useful window LLL → NWL = ${fmt(L.nwl - L.lll, 2)} m · definitions are the DD reading of the drawing labels, to be confirmed`;
+  $("ddLadder").innerHTML = `<tr><th>Level</th><th class="num">Height m</th><th class="num">Mass to level t</th><th>Layer below</th><th class="num">Layer m</th><th class="num">Layer t</th><th>DD working definition (counterparty to confirm)</th><th>Status</th></tr>` +
+    lad.map(([n, h, ln, lh, def, st]) => `<tr class="${key.has(n.split(" ")[0]) ? "lvl-key" : ""}"><td class="lbl" style="white-space:nowrap">${n}</td><td class="num">${fmt(h, 2)}</td><td class="num">${fmt(r.mass(h))}</td><td class="lbl">${ln}</td><td class="num">${Number.isFinite(lh) ? fmt(lh, 2) : ""}</td><td class="num">${Number.isFinite(lh) ? fmt(r.mass(lh)) : ""}</td><td class="basis">${def}</td><td>${st ? tag(st) : ""}</td></tr>`).join("");
+
+  $("ddChecks").innerHTML = `<tr><th>ID</th><th>Check</th><th>Criterion and basis</th><th>This design</th><th>Verdict</th></tr>` +
+    r.chk.map((c) => `<tr><td class="lbl">${c.id}</td><td class="lbl" style="white-space:nowrap">${c.name}</td><td class="basis">${c.crit}</td><td class="wrap">${c.val}</td><td>${tag(c.v)}</td></tr>`).join("");
+
+  $("ddScen").innerHTML = `<tr><th>Case</th><th class="num">Height m</th><th class="num">Volume m³</th><th class="num">Mass t</th><th class="num">Days at ${fmt(r.Q, 1)} t/h</th><th class="num">Short of contract t</th></tr>` +
+    r.scen.map((s) => `<tr class="${s.c && s.short <= 0 ? "total" : ""}"><td class="lbl">${s.n}</td><td class="num">${fmt(s.h, 2)}</td><td class="num">${fmt(s.v)}</td><td class="num">${fmt(s.t)}</td><td class="num">${fmt(s.dy, 2)}</td><td class="num">${Number.isFinite(s.short) ? (s.short > 0 ? fmt(s.short) : "covered") : ""}</td></tr>`).join("");
+  const stepMin = r.tStepMin;
+  $("ddScenNotes").innerHTML = [
+    `<b>Tank held at CHL cannot receive.</b> A ${fmt(r.parcelT)} t parcel needs ${fmt(r.hParcel, 2)} m; the pre-arrival level must be ≤ ${fmt(r.hPre, 2)} m (NWL basis; ${fmt(r.hPreChl, 2)} m on a CHL basis). From CHL that takes ${fmt(r.parcelExportD, 1)} d of export at ${fmt(r.Q, 1)} t/h (F10).`,
+    `<b>CHL consumes the alarm chain.</b> HLL and HHLL lie below CHL, so both are exceeded in normal operation. Traversing one ${fmt(r.step, 2)} m step (${fmt(r.stepT)} t) takes ${Number.isFinite(stepMin) ? fmt(stepMin, 1) + " min" : "a time that cannot be shown (GAP: receiving rate and response times)"}.`,
+    `<b>The LLL–LLLL band is a reserve, not capacity.</b> It is pumpable (${fmt(r.band)} t = ${fmt(r.bandD, 2)} d at ${fmt(r.Q, 1)} t/h) but removes the pump-protection margin; disclose it, do not count it as usable. With the late-arrival buffer (${fmt(r.dLate, 2)} d) the emergency cover is ${fmt(r.dLate + r.bandD, 2)} d.`,
+    `<b>Neither band closes the contract gap.</b> Useful + band${r.contractT > 0 ? ` = ${fmt(r.useful + r.band)} t vs ${fmt(r.contractT)} t; with CHL as well ${fmt(r.useful + r.band + r.nwlChl)} t` : ""}. Unresolved without a longer column or a different contractual definition of usable.`,
+    `<b>Open:</b> whether a low-level alarm sits at LLL and a trip at LLLL; the pump vendor's run-down / NPSH basis; no PGS 12 low-level criterion is held.`,
+  ].map((x) => `<li>${x}</li>`).join("");
+
+  $("ddMapSub").textContent = `dedicated allowances ${fmt(r.allowM, 2)} m (${pct(r.allowM / L.rim)}) · calculated layers ${fmt(r.calcM, 2)} m (${pct(r.calcM / L.rim)})`;
+  const sumRow = { cell: fmt(z(d.drawingTotalM), 2), layer: "Total height, inner tank", kind: "Sum", t: r.mass(z(d.drawingTotalM)),
+    note: `${fmt(L.rim, 2)} m by addition (${sgn(z(d.drawingTotalM) - L.rim, 2)} m rounding)${z(d.kbrShellH) > 0 ? `; other document: ${fmt(z(d.kbrShellH), 2)} m (${Math.abs(z(d.kbrShellH) - z(d.shellH)) > z(d.resolutionM) + 1e-9 ? "conflict" : "agrees"})` : ""}` };
+  $("ddMap").innerHTML = `<tr><th class="num">Drawing cell m</th><th>Layer</th><th>Class</th><th class="num">Mass t</th><th>Reproduces?</th></tr>` +
+    r.hmap.concat([sumRow]).map((x) => `<tr class="${x.kind === "Sum" ? "total" : ""}"><td class="num">${x.cell}</td><td class="lbl">${x.layer}</td><td class="lbl">${x.kind}</td><td class="num">${fmt(x.t)}</td><td class="basis">${x.note}</td></tr>`).join("");
+  const bm = r.bufMismatch[0];
+  $("ddMapNote").innerHTML = bm
+    ? `<b>Finding (hypothesis, unconfirmed):</b> the buffer layers fit ${fmt(z(d.earlyDays), 1)} d at ${fmt(bm.iq, 1)} t/h, not the ${fmt(r.Q, 1)} t/h entered (${sgn(bm.iq - r.Q, 1)} t/h, ${pct(Math.abs(bm.iq / r.Q - 1))}). Either the rate is a typo, the buffers were sized on another rate, or they carry an allowance. At ${fmt(r.Q, 1)} t/h they hold ${fmt(r.dEarly, 2)} d (conservative); if they were exactly ${fmt(z(d.earlyDays), 1)} d the useful mass would be ${fmt(r.mass(z(d.parcelM)) + r.Q * 24 * (z(d.earlyDays) + z(d.lateDays)))} t. Ask the author (request 9).`
+    : `The calculated layers reproduce from the stated days, rate and parcel within the drawing resolution. The allowances have no stated basis (request 9).`;
+
+  $("ddRequest").innerHTML = [
+    "Level set-point schedule with heights above tank bottom and a definition of each level (including what CHL stands for).",
+    "Gross, working, usable and heel volumes and tonnes, with the geometry and density used.",
+    "Which levels are alarms and which are trips (high and low, including LLL and LLLL), and the SIL target of each loop (M17, M18).",
+    "LOPA / HAZOP results for overfill; alarm-to-trip time, valve closure time and ship-pump stop time.",
+    "Design receiving rate per vessel class (liquid and vapour return).",
+    "Pump vendor minimum pump-running level, NPSH / submergence basis and run-down behaviour between LLL and LLLL.",
+    "Design cycles for the shell and bottom at the design liquid level; relief and BOG cases at high fill.",
+    "Confirmation of tank diameter and shell height, with the controlling document and revision.",
+    "Basis of the left-hand heights: the export rate and density that sized the buffers, the basis of the 0.20 / 1.00 / 2.00 m allowances, and the unrounded source Excel.",
+  ].map((x) => `<li>${x}</li>`).join("");
+  $("ddGaps").innerHTML = [
+    "CHL definition and expansion · level set-point schedule and its basis",
+    "LOPA times and SIL targets · design receiving rate · pump vendor minimum level",
+    "Design cycles and the relief / BOG case at high fill",
+    "Which geometry is current (Ø63 m vs Ø57.6 m)",
+    "Average export rate for L4",
+    "PGS 12:2025 bodies of M16, M17, M18 and M86 · P&IDs",
+    "Low-level protection criteria and the function of LLL / LLLL",
+    "Basis of the drawing heights: rate 72.6 vs ≈ 75.6 t/h; the 0.20 / 1.00 / 2.00 m allowances; the unrounded Excel",
+  ].map((x) => `<li>${x}</li>`).join("");
+}
+const days2 = (t, q) => (q > 0 ? t / (q * 24) : NaN);
 
 // Max fill vs loadable volume, per tank: the liquid bands between the floor and MDLL, with the
 // freeboard above. Heights are to scale; the diameter is compressed so the thin bands stay visible.
@@ -2477,6 +2816,16 @@ const INPUT_GROUPS = [
   ["PGS 12 levels", [["levels.freeboardM", "Freeboard, shell top → max design level", "m", "PGS 12 (1999) §6.4.1.4 / §6.4.1.6: ≥ 0.5 m"], ["levels.extraFreeboardM", "Extra freeboard", "m", "e.g. seismic slosh — NEN-EN 14620"],
     ["levels.tripMin", "Overfill trip → valve shut", "min", "placeholder — HAZOP/SIL (M18)"], ["levels.alarmMin", "High alarm → operator action", "min", "placeholder — HAZOP/SIL (M17)"],
     ["levels.lallM", "Pump low-low trip (heel)", "m", "placeholder — pump vendor (M10/M30)"], ["levels.lowAlarmMin", "Low alarm → action", "min", "placeholder"]]],
+  ["Storage level DD — TEPSA T-101 user basis (FEED-unconfirmed)", [["dd.D", "Inner-tank diameter", "m", "I1"], ["dd.shellH", "Stated shell height", "m", "I2"], ["dd.drawingTotalM", "Drawing total height", "m"],
+    ["dd.resolutionM", "Drawing resolution", "m", "the only tolerance used"],
+    ["dd.chlToRimM", "Layer: tank rim → CHL", "m", "I3, layer thicknesses read top to bottom"], ["dd.hhllToChlM", "Layer: CHL → HHLL", "m"], ["dd.hllToHhllM", "Layer: HHLL → HLL", "m"], ["dd.nwlToHllM", "Layer: HLL → NWL", "m"],
+    ["dd.earlyBufM", "Layer: early-arrival buffer", "m"], ["dd.parcelM", "Layer: parcel zone", "m"], ["dd.lateBufM", "Layer: late-arrival buffer", "m"],
+    ["dd.llllToLllM", "Layer: LLL → LLLL", "m", "pump-running band"], ["dd.bottomToLlllM", "Layer: LLLL → tank bottom", "m", "heel"],
+    ["dd.exportTph", "Maximum export rate", "t/h", "I5"], ["dd.avgExportTph", "Average export rate", "t/h", "blank or 0 = GAP"], ["dd.parcelT", "Largest parcel", "t", "I6"],
+    ["dd.earlyDays", "Early-arrival tolerance", "d", "I7"], ["dd.lateDays", "Late-arrival tolerance", "d", "I7"], ["dd.statedUsefulT", "Stated useful capacity", "t", "counterparty figure"],
+    ["dd.contractT", "Contractual usable capacity", "t", "I8"], ["dd.receiveTph", "Design receiving rate", "t/h", "I9, blank or 0 = GAP"], ["dd.responseMin", "Alarm-to-stop response time", "min", "I10, blank or 0 = GAP"],
+    ["dd.normalMax", "Declared normal maximum", "", "I13"], ["dd.normalMin", "Declared normal minimum"],
+    ["dd.kbrD", "Other document: diameter", "m", "KBR 59999-KBR-P-LST-001 Rev 0; 0 = none"], ["dd.kbrShellH", "Other document: shell height", "m"], ["dd.kbrWorkingM3", "Other document: working capacity", "m³"]]],
   ["Plot area reference", [["site.refPlotHa", "Reference plot, incl. jetty", "ha", "user-supplied"], ["site.refTankT", "At tank size", "t"], ["site.jettyToTankM", "Jetty → tank distance", "m"]]],
   ["Utilities & boil-off", [["utilities.powerKWhPerT", "Power", "kWh/t"], ["utilities.powerPriceEurMWh", "Power price", "€/MWh"], ["utilities.markupPct", "Admin mark-up", "%"], ["utilities.bogPctPerDay", "Boil-off rate", "% of full tank / d"]]],
   ["CAPEX basis", [["capex.db", "Cost database", "", "TEPSA = quoted CAPEX (EUR) · Vopak Singapore = fee back-calculated to CAPEX (USD)"], ["capex.currency", "Currency shown", "", "FX = voyage FX, USD per EUR"], ["capex.refStorageEurM", "Reference storage CAPEX", "€M", "TEPSA quote"], ["capex.refNetT", "At reference loadable volume", "t per tank", "TEPSA 40,000 t (58,651 m³ × 682 kg/m³)"], ["capex.exponent", "Scale exponent"], ["capex.locationFactor", "Location factor", "× reference"],
@@ -2531,7 +2880,7 @@ const LIST = {
   "demand.rateBasis": ["average", "operating"], "voyage.fleetMode": ["auto", "chartered"], "voyage.freightMethod": ["voyage", "manual"],
   "voyage.charterBasis": ["share", "dedicated"], "buffer.rule": ["tepsa", "additive", "max"], "buffer.ullage": ["include", "exclude"],
   "buffer.roundDir": ["up", "down"], "geometry.levelBasis": ["pgs12", "lumped"], "capex.db": ["tepsa", "vopaksg"], "capex.currency": ["eur", "usd"],
-  "shipClass": SHIP_KEYS,
+  "shipClass": SHIP_KEYS, "dd.normalMax": ["NWL", "HLL", "HHLL", "CHL"], "dd.normalMin": ["LLL", "LLLL"],
 };
 const SHIP_FIELDS = [["label", "Name", null], ["m3", "Capacity", "m³"], ["fillPct", "Fill", "%"], ["tcUsdDay", "Charter hire", "USD/d"], ["seaFuelTpd", "Sea fuel", "t/d"],
   ["portFuelTpd", "Port fuel", "t/d"], ["portCostUsdK", "Port & canal costs", "USD k / call"], ["freightEurT", "Manual freight", "€/t"], ["marineAdderEurM", "Marine adder", "€M"]];
@@ -2540,7 +2889,7 @@ function buildLiveSheets(wb, subtitle, full) {
   const REF = {}, Gx = {}, SHIPR = {}, rowOf = {};
   const sheets = {};
   const order = ["Results", "Sensitivity", "Inputs", "Sizing", "Finance"];
-  if (full) order.push("PGS 12 Levels", "CAPEX & Tariff", "Ship Options", "PGS 12 Check", "Register");
+  if (full) order.push("PGS 12 Levels", "Level DD", "CAPEX & Tariff", "Ship Options", "PGS 12 Check", "Register");
   const COLS = [];
   ["C", "D", "E", "F"].forEach((L, i) => COLS.push({ L, ship: i + 1, head: () => FT(`INDEX([s:label],${i + 1})`) }));
   COLS.push({ L: "G", sel: true, head: () => "Selected" });
@@ -2548,7 +2897,7 @@ function buildLiveSheets(wb, subtitle, full) {
   const widths = {
     Results: [40, 18, 12, 62], Sensitivity: [18, 16, 16, 16, 16, 16, 16], Inputs: [40, 16, 16, 16, 16, 34],
     Sizing: [46, 9, ...COLS.map(() => 13)], Finance: [40, 16, 12, 16, 16, 16],
-    "PGS 12 Levels": [40, 11, 12, 12, 78, 22], "CAPEX & Tariff": [40, 16, 12, 60], "Ship Options": [26, 10, 11, 9, 10, 12, 10, 10, 10, 11, 9, 10, 11, 11, 11, 11],
+    "PGS 12 Levels": [40, 11, 12, 12, 78, 22], "Level DD": [44, 13, 13, 13, 13, 17, 66], "CAPEX & Tariff": [40, 16, 12, 60], "Ship Options": [26, 10, 11, 9, 10, 12, 10, 10, 10, 11, 9, 10, 11, 11, 11, 11],
     "PGS 12 Check": [40, 11, 78, 40], Register: [30, 14, 12, 13, 13, 15, 18, 18],
   };
   const opts = { Results: { portrait: true }, Sensitivity: { tab: XC.brand2 }, Inputs: { portrait: true, tab: XC.brand2 }, Sizing: {}, Finance: { tab: XC.text3 },
@@ -2577,7 +2926,7 @@ function buildLiveSheets(wb, subtitle, full) {
     };
     const SKIP = new Set(["fin.buildYears", "fin.spendProfile"]);
     const LISTNOTE = { "demand.rateBasis": "average | operating", "voyage.fleetMode": "auto | chartered", "voyage.freightMethod": "voyage | manual", "voyage.charterBasis": "share | dedicated",
-      "buffer.rule": "tepsa | additive | max", "buffer.ullage": "include | exclude", "buffer.roundDir": "up | down", "geometry.levelBasis": "pgs12 | lumped", "capex.db": "tepsa | vopaksg", "capex.currency": "eur | usd" };
+      "buffer.rule": "tepsa | additive | max", "buffer.ullage": "include | exclude", "buffer.roundDir": "up | down", "geometry.levelBasis": "pgs12 | lumped", "dd.normalMax": "NWL | HLL | HHLL | CHL", "dd.normalMin": "LLL | LLLL", "capex.db": "tepsa | vopaksg", "capex.currency": "eur | usd" };
     const groups = INPUT_GROUPS.map(([g, items]) => [g, items.filter(([p]) => !SKIP.has(p))]);
     groups.push(["Vopak Singapore quote", [["register.vopakSg.feeSgdPerT", "Indicative fee", "S$ per MT"], ["register.vopakSg.fxUsdPerSgd", "Exchange rate", "US$ per S$", "placeholder"],
       ["register.vopakSg.terminalKtpa", "Terminal throughput", "ktpa", "the fee is back-calculated to CAPEX at this throughput"], ["register.vopakSg.tankM3", "Tank capacity", "m³"],
@@ -2965,6 +3314,145 @@ function buildLiveSheets(wb, subtitle, full) {
       S.row(["Working range (max − min working level)", F(M("workH")), F(`${M("workH")}*${M("area")}`), F(`${M("workH")}*${M("area")}*${M("dens")}/1000`), "= loadable volume per tank", ""], { kind: "total", fmt: [null, XF.d2, XF.int, XF.int] });
       S.row(["Unusable above max working level", F(`${M("H")}-${M("lah")}`), F(`(${M("H")}-${M("lah")})*${M("area")}`), F(`(${M("H")}-${M("lah")})*${M("area")}*${M("dens")}/1000`), "shell volume kept empty", ""], { fmt: [null, XF.d2, XF.int, XF.int] });
       S.row(["Unusable below min working level", F(M("lal")), F(`${M("lal")}*${M("area")}`), F(`${M("lal")}*${M("area")}*${M("dens")}/1000`), "never sent out — keeps the tank cold", ""], { fmt: [null, XF.d2, XF.int, XF.int] });
+    }
+
+    // ── LEVEL DD (live formulas; docs/storage-level-dd-basis.md) ──
+    {
+      const S = sheets["Level DD"], dd = (k) => `[p:dd.${k}]`, R = {};
+      const reg = (k, r, col = "B") => { R[k] = `$${col}$${r.number}`; return r; };
+      const GAPT = "GAP";
+      S.title("Storage level & capacity — due-diligence basis", `${subtitle}. Tests one fixed tank (default: TEPSA T-101, Taurus, user basis, FEED-unconfirmed) against its level ladder. Inputs are on the Inputs sheet; every yellow cell is a formula.`);
+      S.section("Geometry and density", "F1–F2");
+      S.header(["Item", "Value", "Unit", "", "", "", "Basis"], [0, 6]);
+      reg("A", S.row(["Cross-section A = π/4 · D²", F(`PI()/4*${dd("D")}^2`), "m²", "", "", "", "F1"], { fmt: [null, XF.d1] }));
+      reg("rho", S.row(["Liquid density ρ", F(M("dens")), "kg/m³", "", "", "", "linked to the selected case: PGS 12:2025 Tabel 7 at the storage temperature, or manual"], { fmt: [null, XF.d1] }));
+      reg("tpm", S.row(["Tonnes per metre of level", F(`${R.A}*${R.rho}/1000`), "t/m", "", "", "", "F2 = A · ρ"], { fmt: [null, XF.d1] }));
+      reg("Q", S.row(["Q, maximum export rate", F(dd("exportTph")), "t/h", "", "", "", "I5, Inputs"], { fmt: [null, XF.d1] }));
+
+      S.section("Level ladder", "height above tank bottom = sum of the layer thicknesses below the level");
+      S.header(["Level", "Height m", "Volume m³", "Mass t", "", "", "DD working definition (counterparty to confirm)"], [0, 6]);
+      const layers = ["bottomToLlllM", "llllToLllM", "lateBufM", "parcelM", "earlyBufM", "nwlToHllM", "hllToHhllM", "hhllToChlM", "chlToRimM"];
+      const cum = (i) => layers.slice(0, i + 1).map(dd).join("+");
+      [["rim", "Tank rim (top of tank)", 8, "Top of the inner-tank shell."], ["chl", "CHL — design liquid level", 7, "Highest liquid level the inner tank is designed for. Expansion of “CHL” not given (GAP)."],
+        ["hhll", "HHLL — high-high liquid level", 6, "Upper trip / emergency level. Function (alarm vs trip, SIL) is a GAP."], ["hll", "HLL — high liquid level", 5, "High alarm level."],
+        ["nwl", "NWL — normal max. operating level", 4, "Top of the normal operating window."], ["pTop", "Parcel top", 3, "Derived."], ["pBot", "Parcel bottom", 2, "Derived."],
+        ["lll", "LLL — normal min. operating level", 1, "Bottom of the normal operating window."], ["llll", "LLLL — min. pump running level", 0, "Lowest level at which the in-tank pumps may run; pump vendor basis is a GAP."]]
+        .forEach(([k, n, i, note]) => reg(k, S.row([n, F(cum(i)), F(`(${cum(i)})*${R.A}`), F(`(${cum(i)})*${R.tpm}`), "", "", note], { kind: ["chl", "nwl", "lll"].includes(k) ? "key" : null, fmt: [null, XF.d2, XF.int, XF.int] })));
+      S.row(["Tank bottom", 0, 0, 0, "", "", ""], { fmt: [null, XF.d2, XF.int, XF.int] });
+
+      S.section("Derived quantities", "F3–F10");
+      S.header(["Item", "Value", "Unit", "", "", "", "Basis"], [0, 6]);
+      const Q = R.Q, tpm = R.tpm, dy = (mExpr, q) => `IF(${q}>0,(${mExpr})/(${q}*24),"${GAPT}")`;
+      const dv = (k, label, f, unit, fm, note) => reg(k, S.row([label, F(f), unit, "", "", "", note || ""], { fmt: [null, fm || XF.int] }));
+      dv("useful", "Useful mass, LLL → NWL", `(${R.nwl}-${R.lll})*${tpm}`, "t", XF.int, "F6 = (NWL − LLL) · A · ρ");
+      dv("usefulChl", "Useful mass if taken to CHL", `(${R.chl}-${R.lll})*${tpm}`, "t", XF.int, "for comparison only (DD rule 2)");
+      dv("band", "LLL → LLLL band", `(${R.lll}-${R.llll})*${tpm}`, "t", XF.int, "pumpable reserve (DD rule 3)");
+      dv("nwlChl", "NWL → CHL", `(${R.chl}-${R.nwl})*${tpm}`, "t", XF.int);
+      dv("step", "One alarm step, HLL → HHLL", dd("hllToHhllM"), "m", XF.d2);
+      dv("stepT", "Mass of one alarm step", `${R.step}*${tpm}`, "t", XF.int);
+      dv("hParcel", "Level height a parcel needs", `${dd("parcelT")}/${tpm}`, "m", XF.d3, "F4 = M_parcel ÷ (A · ρ)");
+      dv("hPre", "Highest pre-arrival level, NWL basis", `${R.nwl}-${R.hParcel}`, "m", XF.d2, "F7 = NWL − h_parcel");
+      dv("hPreChl", "Highest pre-arrival level, CHL basis", `${R.chl}-${R.hParcel}`, "m", XF.d2);
+      dv("hReq", "Column needed for the contractual usable mass", `${dd("contractT")}/${tpm}`, "m", XF.d2, "F8 = M_contract ÷ (A · ρ)");
+      dv("tStep", "Time to traverse one alarm step while receiving", `IF(${dd("receiveTph")}>0,${R.stepT}/${dd("receiveTph")}*60,"${GAPT}")`, "min", XF.d1, "F9; GAP until the receiving rate is supplied");
+      dv("parcelExp", "Days to export a parcel from a full tank", dy(dd("parcelT"), Q), "d", XF.d2, "F10");
+      dv("dEarly", "Early-arrival buffer", dy(`${dd("earlyBufM")}*${tpm}`, Q), "d", XF.d2, "F5 at the stated maximum export rate");
+      dv("dLate", "Late-arrival buffer", dy(`${dd("lateBufM")}*${tpm}`, Q), "d", XF.d2, "F5");
+      dv("bandD", "LLL → LLLL band", dy(R.band, Q), "d", XF.d2, "F5");
+      dv("parcelLayerT", "Parcel zone as drawn", `${dd("parcelM")}*${tpm}`, "t", XF.int, "layer height × A × ρ");
+
+      S.section("Scenarios — CHL as an operating level, and the LLL–LLLL band", "DD rules 2 and 3");
+      S.header(["Case", "Height m", "Volume m³", "Mass t", FT(`"Days at "&TEXT(${Q},"0.0")&" t/h"`), "Short of contract t", "Note"], [0, 6]);
+      const sc = (name, hf, contract, note, kind) => S.row([name, F(hf), F(`(${hf})*${R.A}`), F(`(${hf})*${tpm}`), F(dy(`(${hf})*${tpm}`, Q)),
+        contract ? F(`IF(${dd("contractT")}>0,IF(${dd("contractT")}-(${hf})*${tpm}>0,${dd("contractT")}-(${hf})*${tpm},"covered"),"")`) : "", note || ""], { kind, fmt: [null, XF.d2, XF.int, XF.int, XF.d2, XF.int] });
+      sc("NWL → CHL (running at the design limit)", `${R.chl}-${R.nwl}`, false, "consumes HLL and HHLL: standing alarms or trips");
+      sc("One alarm step (HLL → HHLL)", R.step, false);
+      sc("LLL → LLLL (pump-running band)", `${R.lll}-${R.llll}`, false, "reserve; removes the pump-protection margin");
+      sc("Useful, LLL → NWL (normal window)", `${R.nwl}-${R.lll}`, true, "", "total");
+      sc("+ LLL–LLLL band", `${R.nwl}-${R.llll}`, true);
+      sc("+ LLL–LLLL band + NWL → CHL", `${R.chl}-${R.llll}`, true);
+
+      S.section("Acceptance checks L1–L12", "PASS · FAIL · GAP · INFO; the criteria are listed below the table");
+      S.header(["Check", "Verdict", "This design", "", "", "", ""], [0, 2]);
+      const T = (x, f) => `TEXT(${x},"${f}")`, i0 = "#,##0", d2 = "0.00", d1 = "0.0", sg = "+#,##0;-#,##0;0";
+      const kD = dd("kbrD"), kH = dd("kbrShellH"), kW = dd("kbrWorkingM3"), res = dd("resolutionM"), Qa = dd("avgExportTph"), Qr = dd("receiveTph"), resp = dd("responseMin");
+      const lvlOf = (sel, names) => names.slice(0, -1).reduceRight((acc, n) => `IF(${sel}="${n[0]}",${n[1]},${acc})`, names[names.length - 1][1]);
+      const CK = [
+        ["L1 · Ladder order", `IF(AND(${R.llll}<${R.lll},${R.lll}<${R.nwl},${R.nwl}<${R.hll},${R.hll}<${R.hhll},${R.hhll}<${R.chl},${R.chl}<${R.rim}),"PASS","FAIL")`,
+          `IF(B{r}="PASS","strictly ascending","ladder is not strictly ascending: a layer has zero or negative thickness")`],
+        ["L2 · Geometry reconciliation", `IF(ABS(${dd("drawingTotalM")}-${R.rim})<=${res}+1E-9,"INFO","FAIL")`,
+          `"segments sum "&${T(R.rim, d2)}&" m · drawing total "&${T(dd("drawingTotalM"), d2)}&" m ("&${T(`${dd("drawingTotalM")}-${R.rim}`, "+0.00;-0.00;0.00")}&") · stated shell "&${T(dd("shellH"), d2)}&" m ("&${T(`${dd("shellH")}-${R.rim}`, "+0.00;-0.00;0.00")}&")"`],
+        ["L2b · Geometry vs other document", `IF(AND(${kD}>0,${kH}>0),IF(OR(ABS(${dd("D")}-${kD})>${res}+1E-9,ABS(${dd("shellH")}-${kH})>${res}+1E-9),"RISK","PASS"),"${GAPT}")`,
+          `IF(AND(${kD}>0,${kH}>0),"Ø"&${T(dd("D"), d1)}&" × "&${T(dd("shellH"), d2)}&" m here vs Ø"&${T(kD, d1)}&" × "&${T(kH, d2)}&" m there; other document full shell "&${T(`PI()/4*${kD}^2*${kH}`, "#,##0.0")}&" m³ vs "&${T(kW, i0)}&" m³ working capacity","No other-document geometry entered")`],
+        ["L3 · Parcel layer", `IF(${dd("parcelT")}>0,IF(${R.parcelLayerT}-${dd("parcelT")}>=-(${res}*${tpm})-0.000001,"PASS","FAIL"),"${GAPT}")`,
+          `${T(R.parcelLayerT, i0)}&" t vs "&${T(dd("parcelT"), i0)}&" t ("&${T(`${R.parcelLayerT}-${dd("parcelT")}`, sg)}&" t; "&${T(res, d2)}&" m resolution = "&${T(`${res}*${tpm}`, i0)}&" t); exact height "&${T(R.hParcel, "0.000")}&" m"`],
+        ["L4 · Buffer days", `IF(${Q}>0,IF(AND(${R.dEarly}>=${dd("earlyDays")}-1E-9,${R.dLate}>=${dd("lateDays")}-1E-9),"PASS","FAIL"),"${GAPT}")`,
+          `IF(${Q}>0,"early "&${T(R.dEarly, d2)}&" d · late "&${T(R.dLate, d2)}&" d at "&${T(Q, d1)}&" t/h vs "&${T(dd("earlyDays"), d1)}&" d / "&${T(dd("lateDays"), d1)}&" d stated. At the average rate: "&IF(${Qa}>0,${T(`${dd("earlyBufM")}*${tpm}/(${Qa}*24)`, d2)}&" d / "&${T(`${dd("lateBufM")}*${tpm}/(${Qa}*24)`, d2)}&" d at "&${T(Qa, d1)}&" t/h","GAP (average rate not supplied)"),"Export rate not supplied")`],
+        ["L5 · Useful capacity", `"INFO"`,
+          `${T(R.useful, i0)}&" t (LLL→NWL)"&IF(${dd("statedUsefulT")}>0," vs "&${T(dd("statedUsefulT"), i0)}&" t stated ("&${T(`${R.useful}-${dd("statedUsefulT")}`, sg)}&" t)","")&"; "&${T(R.usefulChl, i0)}&" t if taken to CHL"`],
+        ["L6 · Contract fit", `IF(${dd("contractT")}>0,IF(${R.useful}>=${dd("contractT")},"PASS","FAIL"),"${GAPT}")`,
+          `IF(${dd("contractT")}>0,${T(R.useful, i0)}&" t vs "&${T(dd("contractT"), i0)}&" t contractual: "&IF(${R.useful}>=${dd("contractT")},"covers it by "&${T(`${R.useful}-${dd("contractT")}`, i0)}&" t","short by "&${T(`${dd("contractT")}-${R.useful}`, i0)}&" t ("&IF(${R.usefulChl}>=${dd("contractT")},"covered",${T(`${dd("contractT")}-${R.usefulChl}`, i0)}&" t short")&" even at CHL). Needs a "&${T(R.hReq, d2)}&" m column vs "&${T(`${R.nwl}-${R.lll}`, d2)}&" m ("&${T(`${R.hReq}-(${R.nwl}-${R.lll})`, "+0.00;-0.00")}&" m)"),"Contractual capacity not supplied")`],
+        ["L7 · Parcel headroom", `"INFO"`,
+          `"pre-arrival level ≤ "&${T(R.hPre, d2)}&" m on an NWL basis ("&${T(`(${R.hPre}-${R.lll})*${tpm}`, i0)}&" t above LLL); "&${T(R.hPreChl, d2)}&" m on a CHL basis"`],
+        ["L8 · Alarm-step time", `IF(AND(${Qr}>0,${resp}>0),IF(${R.tStep}>${resp},"PASS","FAIL"),"${GAPT}")`,
+          `IF(AND(${Qr}>0,${resp}>0),"one "&${T(R.step, d2)}&" m step = "&${T(R.stepT, i0)}&" t takes "&${T(R.tStep, d1)}&" min at "&${T(Qr, i0)}&" t/h vs "&${T(resp, d1)}&" min response",${T(R.stepT, i0)}&" t per "&${T(R.step, d2)}&" m step; receiving rate and response times not supplied")`],
+        ["L9 · Rim clearance", `"INFO"`, `${T(dd("chlToRimM"), d2)}&" m CHL-to-rim vs ${PGS12.freeboardMinM.toFixed(2)} m (PGS 12:1999 §6.4.1.6, superseded; 2025 body not held)"`],
+        ["L10a · Normal maximum", `IF(${dd("normalMax")}="NWL","PASS","FAIL")`,
+          `"declared "&${dd("normalMax")}&" at "&${T(lvlOf(dd("normalMax"), [["NWL", R.nwl], ["HLL", R.hll], ["HHLL", R.hhll], ["CHL", R.chl]]), d2)}&" m"&IF(${dd("normalMax")}="NWL",""," : HLL and/or HHLL are exceeded in normal operation")`],
+        ["L10b · Normal minimum", `IF(${dd("normalMin")}="LLL","PASS","FAIL")`,
+          `"declared "&${dd("normalMin")}&" at "&${T(`IF(${dd("normalMin")}="LLL",${R.lll},${R.llll})`, d2)}&" m"&IF(${dd("normalMin")}="LLL",""," : no margin before the in-tank pumps trip")`],
+        ["L11 · Level safeguards", `"${GAPT}"`, `"No P&IDs; PGS 12:2025 M16–M18 bodies not held"`],
+        ["L12 · Operating-level control", `"${GAPT}"`, `"As L11; PGS 12:2025 M86 body not held"`],
+      ];
+      const ck0 = S.ws.rowCount + 1;
+      CK.forEach(([n, v, res_]) => {
+        const rr = S.ws.rowCount + 1;
+        const r = S.row([n, FT(v), FT(res_.replace(/B\{r\}/g, `$B$${rr}`)), "", "", "", ""], { span: [3, 7] });
+        r.getCell(2).alignment = { vertical: "middle", horizontal: "center" }; r.getCell(2).font = xfont({ size: 9.5, bold: true });
+      });
+      const ck1 = S.ws.rowCount;
+      S.ws.addConditionalFormatting({ ref: `B${ck0}:B${ck1}`, rules: [
+        { type: "cellIs", operator: "equal", formulae: ['"PASS"'], priority: 1, style: { font: { bold: true, color: xa(XC.st.ok[1]) } } },
+        { type: "cellIs", operator: "equal", formulae: ['"FAIL"'], priority: 2, style: { font: { bold: true, color: xa(XC.st.bad[1]) } } },
+        { type: "cellIs", operator: "equal", formulae: ['"RISK"'], priority: 3, style: { font: { bold: true, color: xa(XC.st.bad[1]) } } },
+        { type: "cellIs", operator: "equal", formulae: ['"GAP"'], priority: 4, style: { font: { bold: true, color: xa(XC.st.gap[1]) } } }] });
+      S.section("Criteria and basis");
+      [["L1", "LLLL < LLL < NWL < HLL < HHLL < CHL < rim, strictly. Logical consistency."],
+        ["L2", "Sum of segments = drawing total = stated shell height, and equals every other document's geometry. Differences are reported, never averaged. The only tolerance is the drawing's printed resolution."],
+        ["L3", "Layer height × A × ρ ≥ stated parcel, within the drawing's resolution (F4)."], ["L4", "Computed days ≥ stated days at the stated rate; also report days at the average rate (F5)."],
+        ["L5", "Reproduces the stated useful figure; report the difference (F6). Useful = LLL to NWL."], ["L6", "Useful (NWL basis) ≥ contractual usable (F8; HoT / TSA)."],
+        ["L7", "Normal pre-arrival level ≤ NWL − h_parcel (F7)."], ["L8", "t_step > operator response + valve closure + ship pump stop (F9); inputs I9 and I10 from LOPA. GAP until supplied."],
+        ["L9", "Report CHL-to-rim distance against PGS 12:1999 §6.4.1.6 (≥ 500 mm below the top of the cylindrical shell; superseded edition)."],
+        ["L10a", "Declared normal maximum ≤ NWL (DD rule 2: CHL is a design limit, not an operating level)."], ["L10b", "Declared normal minimum ≥ LLL (DD rule 3: LLLL is a protective limit; the LLL–LLLL band is a disclosed reserve)."],
+        ["L11", "Dual independent level measurement, high-level protection and SIL-classified instrumented safeguards as separate layers (PGS 12:2025 M16, M17, M18)."],
+        ["L12", "Level, pressure and temperature continuously monitored with a documented response to deviations (PGS 12:2025 M86)."]]
+        .forEach(([a, b]) => S.row([a, b, "", "", "", "", ""], { span: [2, 7] }));
+
+      S.section("What the drawing's left-hand heights are", "layer thicknesses between adjacent level lines");
+      S.header(["Layer", "Drawn m", "Mass t", "Needed m", "Implied rate t/h", "Reproduces?", "Class and basis"], [0, 6]);
+      const hm = (name, key, cls, kind) => {
+        const h = dd(key), base = [name, F(h), F(`${h}*${tpm}`)];
+        if (kind === "buf") {
+          const dN = dd(key === "earlyBufM" ? "earlyDays" : "lateDays");
+          return S.row([...base, F(`IF(${Q}>0,${dN}*24*${Q}/${tpm},"${GAPT}")`), F(`IF(${dN}>0,${h}*${tpm}/(${dN}*24),"${GAPT}")`),
+            FT(`IF(${Q}>0,IF(ABS(${h}-${dN}*24*${Q}/${tpm})<=${res}+1E-9,"Yes","No"),"${GAPT}")`), cls], { fmt: [null, XF.d2, XF.int, XF.d2, XF.d1] });
+        }
+        if (kind === "par") return S.row([...base, F(`IF(${dd("parcelT")}>0,${R.hParcel},"${GAPT}")`), "", FT(`IF(${dd("parcelT")}>0,IF(ABS(${h}-${R.hParcel})<=${res}+1E-9,"Yes","No"),"${GAPT}")`), cls], { fmt: [null, XF.d2, XF.int, XF.d3] });
+        return S.row([...base, "", "", "n/a", cls], { fmt: [null, XF.d2, XF.int] });
+      };
+      hm("CHL → rim", "chlToRimM", "Dedicated allowance; basis GAP (only the superseded 1999 0.5 m reference)");
+      hm("HHLL → CHL", "hhllToChlM", "Dedicated allowance; basis GAP");
+      hm("HLL → HHLL", "hllToHhllM", "Dedicated allowance; basis GAP");
+      hm("NWL → HLL", "nwlToHllM", "Dedicated allowance; basis GAP");
+      hm("Early-arrival buffer", "earlyBufM", "Calculated (days × rate)", "buf");
+      hm("Parcel zone", "parcelM", "Calculated (parcel ÷ (A · ρ))", "par");
+      hm("Late-arrival buffer", "lateBufM", "Calculated (days × rate)", "buf");
+      hm("LLL → LLLL (pump-running band)", "llllToLllM", "Dedicated allowance; pump vendor basis GAP");
+      hm("LLLL → tank bottom (heel)", "bottomToLlllM", "Dedicated allowance; heel definition GAP");
+      const allow = ["chlToRimM", "hhllToChlM", "hllToHhllM", "nwlToHllM", "llllToLllM", "bottomToLlllM"].map(dd).join("+"), calcL = ["earlyBufM", "parcelM", "lateBufM"].map(dd).join("+");
+      S.row(["Dedicated allowances", F(allow), F(`(${allow})*${tpm}`), "", "", "", FT(`TEXT((${allow})/${R.rim},"0.0%")&" of the ladder height"`)], { kind: "total", fmt: [null, XF.d2, XF.int] });
+      S.row(["Calculated layers", F(calcL), F(`(${calcL})*${tpm}`), "", "", "", FT(`TEXT((${calcL})/${R.rim},"0.0%")&" of the ladder height"`)], { kind: "total", fmt: [null, XF.d2, XF.int] });
+      S.note("Hypothesis, unconfirmed: if the buffer layers do not reproduce at the stated rate, they were sized on another rate or carry an allowance (request 9). Counterparty-supplied fields left blank on Inputs show GAP; nothing is filled with a plausible value.");
     }
 
     // ── CAPEX & TARIFF ─────────────────────────────────────

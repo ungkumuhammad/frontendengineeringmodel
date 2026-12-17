@@ -66,7 +66,7 @@ export const MODULES: ModuleDefinition[] = [
     slug: "nh3-storage-design",
     title: "NH₃ Storage Design",
     description:
-      "Refrigerated ammonia tank sizing from throughput, ship class and buffer rules — PGS 12 liquid levels and compliance check, tank dimensions, CAPEX, break-even storage tariff, optimum ship/tank size, and a register of terminal operator offers. Excel and project-file export.",
+      "Refrigerated ammonia tank sizing from throughput, ship class and buffer rules — PGS 12 liquid levels and compliance check, a storage level & capacity due-diligence check of a given tank (TEPSA T-101), tank dimensions, CAPEX, break-even storage tariff, optimum ship/tank size, and a register of terminal operator offers. Excel and project-file export.",
     category: "Engineering Design",
     htmlPath: "/modules/nh3-storage-design.html",
     icon: "tank",
